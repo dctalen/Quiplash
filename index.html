@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WHIPLASH: 18+ Multiplayer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at top, #1e1033 0%, #090910 60%, #050508 100%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+    .neon-card {
+      background: rgba(18, 18, 30, 0.88);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      box-shadow: 0 0 28px rgba(168, 85, 247, 0.16);
+      backdrop-filter: blur(12px);
+    }
+    .neon-btn {
+      background: linear-gradient(90deg, #ec4899, #8b5cf6);
+      box-shadow: 0 0 18px rgba(236, 72, 153, 0.4);
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .neon-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .neon-btn:active { transform: scale(0.98); }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4">
+
+  <div id="app" class="w-full max-w-xl neon-card rounded-3xl p-6 sm:p-8 space-y-6">
+    <!-- Header -->
+    <div class="text-center space-y-1">
+      <div class="inline-block px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase bg-pink-500/20 text-pink-300 border border-pink-500/40">
+        18+ Multiplayer Party Game
+      </div>
+      <h1 class="text-4xl sm:text-5xl font-black tracking-tight bg-gradient-to-r from-pink-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">
+        WHIPLASH
+      </h1>
+      <p id="subtitle" class="text-slate-400 text-sm">Iedereen op zijn eigen telefoon met een 4-letterige kamercode.</p>
+    </div>
+
+    <!-- HOME SCREEN -->
+    <div id="screen-home" class="space-y-4">
+      <div class="space-y-2">
+        <label class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Jouw naam</label>
+        <input id="player-name" type="text" placeholder="Bijv. Daniël..." maxlength="16"
+          class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-pink-500" />
+      </div>
+
+      <button id="create-room-btn" type="button"
+        class="w-full py-4 rounded-2xl font-extrabold text-lg text-white neon-btn">
+        🎮 Nieuwe kamer maken (Host)
+      </button>
+
+      <div class="flex items-center gap-3 text-slate-500 text-xs uppercase font-bold">
+        <div class="flex-1 h-px bg-slate-700"></div>
+        of meedoen
+        <div class="flex-1 h-px bg-slate-700"></div>
+      </div>
+
+      <div class="flex gap-2">
+        <input id="join-code-input" type="text" placeholder="CODE (bijv. K7XP)" maxlength="4"
+          class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-4 py-3 text-white uppercase tracking-widest font-mono text-center placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+        <button id="join-room-btn" type="button"
+          class="px-6 py-3 rounded-xl font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition">
+          Join
+        </button>
+      </div>
+      <p id="home-error" class="text-xs text-rose-400 hidden text-center"></p>
+    </div>
+
+    <!-- LOBBY SCREEN -->
+    <div id="screen-lobby" class="hidden space-y-5">
+      <div class="p-4 rounded-2xl bg-slate-900/90 border border-purple-500/40 text-center space-y-2">
+        <p class="text-xs uppercase tracking-widest text-slate-400 font-semibold">Kamercode</p>
+        <div class="flex items-center justify-center gap-3">
+          <span id="lobby-code" class="text-4xl font-mono font-black tracking-widest text-cyan-400">----</span>
+          <button id="copy-code-btn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">
+            Kopieer
+          </button>
+        </div>
+        <p class="text-xs text-slate-400">Deel deze code met je vrienden zodat ze kunnen joinen.</p>
+      </div>
+
+      <div class="space-y-2">
+        <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Spelers (<span id="lobby-count">0</span>)</p>
+        <div id="lobby-players" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="host-controls" class="hidden space-y-3 pt-2">
+        <div class="grid grid-cols-2 gap-3">
+          <button id="toggle-spicy" type="button"
+            class="py-3 px-3 rounded-xl border border-pink-500/50 bg-pink-500/15 text-pink-200 font-semibold text-sm">
+            🔥 18+ Spicy: AAN
+          </button>
+          <select id="rounds-select"
+            class="py-3 px-3 rounded-xl border border-slate-700 bg-slate-900 text-slate-200 font-semibold text-sm focus:outline-none">
+            <option value="2">Snelle pot (2 rondes)</option>
+            <option value="3" selected>Standaard (3 rondes)</option>
+          </select>
+        </div>
+        <button id="start-game-btn" type="button"
+          class="w-full py-4 rounded-2xl font-extrabold text-lg text-white neon-btn">
+          Start Spel
+        </button>
+      </div>
+      <p id="waiting-host-msg" class="hidden text-center text-sm text-slate-400 animate-pulse">Wachten tot de host het spel start...</p>
+    </div>
+
+    <!-- WRITE SCREEN -->
+    <div id="screen-write" class="hidden space-y-5">
+      <div class="flex items-center justify-between text-sm">
+        <span id="write-round-badge" class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 font-bold">Ronde 1</span>
+        <span id="write-status" class="text-slate-400 font-medium">Wachten op antwoorden...</span>
+      </div>
+
+      <div id="write-form-area" class="space-y-4">
+        <p id="write-prompt" class="text-xl font-bold text-center text-white leading-snug"></p>
+        <textarea id="answer-input" rows="3" maxlength="100" placeholder="Typ je grappigste antwoord..."
+          class="w-full bg-slate-900 border border-slate-700 rounded-2xl p-4 text-white placeholder-slate-500 focus:outline-none focus:border-pink-500"></textarea>
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <button id="auto-fill-btn" type="button" class="text-cyan-400 hover:underline font-semibold">💡 Verzin iets</button>
+          <span id="char-count">0/100</span>
+        </div>
+        <button id="submit-answer-btn" type="button"
+          class="w-full py-4 rounded-2xl font-extrabold text-lg text-white neon-btn">
+          Verstuur antwoord
+        </button>
+      </div>
+
+      <div id="write-done-area" class="hidden text-center space-y-3 py-6">
+        <p class="text-2xl">✅</p>
+        <p class="font-bold text-white">Antwoord verstuurd!</p>
+        <p class="text-sm text-slate-400">Wachten tot iedereen klaar is...</p>
+      </div>
+
+      <button id="host-skip-write-btn" type="button"
+        class="hidden w-full py-2.5 rounded-xl border border-slate-700 text-xs font-semibold text-slate-300 hover:bg-slate-800">
+        Host: Doorgaan naar stemmen
+      </button>
+    </div>
+
+    <!-- VOTE SCREEN -->
+    <div id="screen-vote" class="hidden space-y-5">
+      <div class="flex items-center justify-between text-sm">
+        <span id="vote-round-badge" class="px-3 py-1 rounded-full bg-pink-500/20 text-pink-300 font-bold">Stemmen</span>
+        <span id="vote-count-badge" class="text-cyan-400 font-bold">0 stemmen</span>
+      </div>
+
+      <p id="vote-prompt" class="text-xl font-extrabold text-center text-white leading-snug"></p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button id="vote-a" type="button"
+          class="p-5 rounded-2xl bg-slate-900 border-2 border-cyan-500/50 hover:border-cyan-400 text-left space-y-2 transition">
+          <span class="text-xs font-black text-cyan-400 tracking-widest">OPTIE A</span>
+          <p id="answer-a-text" class="text-lg font-bold text-white"></p>
+        </button>
+        <button id="vote-b" type="button"
+          class="p-5 rounded-2xl bg-slate-900 border-2 border-pink-500/50 hover:border-pink-400 text-left space-y-2 transition">
+          <span class="text-xs font-black text-pink-400 tracking-widest">OPTIE B</span>
+          <p id="answer-b-text" class="text-lg font-bold text-white"></p>
+        </button>
+      </div>
+
+      <p id="vote-msg" class="text-xs text-center text-slate-400">Kies het beste antwoord op jouw telefoon!</p>
+      <button id="host-reveal-btn" type="button"
+        class="hidden w-full py-3 rounded-xl bg-amber-500/20 border border-amber-400 text-amber-300 font-bold text-sm">
+        Host: Toon uitslag
+      </button>
+    </div>
+
+    <!-- REVEAL SCREEN -->
+    <div id="screen-reveal" class="hidden space-y-5 text-center">
+      <div id="whiplash-badge" class="hidden inline-block px-4 py-1.5 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300 font-black tracking-widest text-sm animate-pulse">
+        ⚡ WHIPLASH BONUS!
+      </div>
+      <h2 id="reveal-winner-text" class="text-2xl font-black text-white"></h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+        <div class="p-4 rounded-2xl bg-slate-900/90 border border-cyan-500/40">
+          <p id="reveal-a-author" class="text-xs font-bold text-cyan-400 uppercase"></p>
+          <p id="reveal-a-text" class="text-white font-semibold mt-1"></p>
+          <p id="reveal-a-votes" class="text-xs text-slate-400 mt-2"></p>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-900/90 border border-pink-500/40">
+          <p id="reveal-b-author" class="text-xs font-bold text-pink-400 uppercase"></p>
+          <p id="reveal-b-text" class="text-white font-semibold mt-1"></p>
+          <p id="reveal-b-votes" class="text-xs text-slate-400 mt-2"></p>
+        </div>
+      </div>
+      <button id="host-next-match-btn" type="button"
+        class="hidden w-full py-4 rounded-2xl font-extrabold text-lg text-white neon-btn">
+        Volgende
+      </button>
+    </div>
+
+    <!-- LEADERBOARD SCREEN -->
+    <div id="screen-scores" class="hidden space-y-5">
+      <h2 id="scores-title" class="text-2xl font-black text-center text-white">Tussenstand</h2>
+      <div id="scores-list" class="space-y-2"></div>
+      <button id="host-scores-next-btn" type="button"
+        class="hidden w-full py-4 rounded-2xl font-extrabold text-lg text-white neon-btn">
+        Volgende Ronde
+      </button>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAGJC84N7mkTIZbiaCH8WP4Xp2ljgSOZB0",
+      authDomain: "quiplash-kerels.firebaseapp.com",
+      databaseURL: "https://quiplash-kerels-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "quiplash-kerels",
+      storageBucket: "quiplash-kerels.firebasestorage.app",
+      messagingSenderId: "331353455820",
+      appId: "1:331353455820:web:fbbddd0f144f48f8e59669",
+      measurementId: "G-052Z6M66WQ"
+    };
+
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const db = firebase.database();
+
+    const PROMPTS_NORMAL = [
+      "De slechtste openingszin die je ooit in een kroeg kunt gebruiken.",
+      "Wat je écht niet wilt horen van je tandarts.",
+      "Een vreemde maar effectieve reden om je ziek te melden.",
+      "Het allerslechtste thema voor een kinderfeestje.",
+      "Iets dat je nooit tegen je schoonouders moet zeggen.",
+      "De titel van jouw autobiografie."
+    ];
+    const PROMPTS_SPICY = [
+      "De meest gênante plek waar je ooit in slaap bent gevallen na een avond stappen.",
+      "Een verdachte zoekopdracht die je meteen uit je geschiedenis wist.",
+      "Het slechtste excuus om om 03:00 uur 's nachts een appje te sturen.",
+      "Wat je partner absoluut niet moet zeggen tijdens het zoenen.",
+      "Een slechte gewoonte die je alleen toegeeft als je genoeg gedronken hebt.",
+      "De meest ongemakkelijke reden om een date na 10 minuten af te breken.",
+      "Een rode vlag op een eerste date die jij toch negeert.",
+      "Het raarste dat ooit in jouw nachtkastje heeft gelegen."
+    ];
+    const AUTO_ANSWERS = [
+      "Mijn advocaat adviseert me hier niet op te antwoorden.",
+      "Twee frikandellen speciaal en een dikke knuffel.",
+      "Dat gebeurde maar één keer op vakantie.",
+      "Vraag het aan mijn ex.",
+      "Ik doe alsof ik slaap."
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const uid = "p_" + Math.random().toString(36).slice(2, 10);
+    let roomCode = null;
+    let myName = "";
+    let isHost = false;
+    let roomRef = null;
+    let currentRoom = null;
+    let spicyMode = true;
+
+    function showScreen(id) {
+      ["screen-home", "screen-lobby", "screen-write", "screen-vote", "screen-reveal", "screen-scores"]
+        .forEach(s => $(s).classList.add("hidden"));
+      $(id).classList.remove("hidden");
+    }
+
+    function genCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showError(msg) {
+      const el = $("home-error");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    $("create-room-btn").addEventListener("click", async () => {
+      const name = $("player-name").value.trim();
+      if (!name) return showError("Vul eerst jouw naam in.");
+      $("home-error").classList.add("hidden");
+
+      myName = name;
+      isHost = true;
+      roomCode = genCode();
+      roomRef = db.ref("rooms/" + roomCode);
+
+      try {
+        await roomRef.set({
+          code: roomCode,
+          hostId: uid,
+          phase: "lobby",
+          round: 1,
+          totalRounds: 3,
+          spicy: true,
+          matchIdx: 0,
+          players: { [uid]: { name, score: 0 } }
+        });
+        listenRoom();
+      } catch (e) {
+        showError("Fout bij verbinden met Firebase: controleer of je Rules op testmodus staan (.read: true, .write: true).");
+      }
+    });
+
+    $("join-room-btn").addEventListener("click", async () => {
+      const name = $("player-name").value.trim();
+      const code = $("join-code-input").value.trim().toUpperCase();
+      if (!name) return showError("Vul eerst jouw naam in.");
+      if (code.length !== 4) return showError("Vul een 4-letterige kamercode in.");
+      $("home-error").classList.add("hidden");
+
+      try {
+        const snap = await db.ref("rooms/" + code).get();
+        if (!snap.exists()) return showError("Kamer niet gevonden. Controleer de code.");
+
+        myName = name;
+        isHost = false;
+        roomCode = code;
+        roomRef = db.ref("rooms/" + roomCode);
+        await roomRef.child("players/" + uid).set({ name, score: 0 });
+        listenRoom();
+      } catch (e) {
+        showError("Fout bij verbinden met Firebase: controleer of je Rules op testmodus staan.");
+      }
+    });
+
+    $("copy-code-btn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(roomCode);
+      $("copy-code-btn").textContent = "Gekopieerd!";
+      setTimeout(() => $("copy-code-btn").textContent = "Kopieer", 1500);
+    });
+
+    $("toggle-spicy").addEventListener("click", () => {
+      spicyMode = !spicyMode;
+      $("toggle-spicy").textContent = spicyMode ? "🔥 18+ Spicy: AAN" : "😇 18+ Spicy: UIT";
+      if (roomRef && isHost) roomRef.update({ spicy: spicyMode });
+    });
+
+    $("start-game-btn").addEventListener("click", () => {
+      if (!currentRoom) return;
+      const pIds = Object.keys(currentRoom.players || {});
+      if (pIds.length < 2) return alert("Minimaal 2 spelers nodig!");
+      const totalRounds = parseInt($("rounds-select").value, 10);
+      roomRef.update({ totalRounds, round: 1 });
+      startRound(1, currentRoom.players, currentRoom.spicy);
+    });
+
+    function startRound(roundNum, playersObj, isSpicy) {
+      const pIds = shuffle(Object.keys(playersObj));
+      const pool = shuffle(isSpicy ? [...PROMPTS_SPICY, ...PROMPTS_NORMAL] : [...PROMPTS_NORMAL]);
+      const matches = [];
+      for (let i = 0; i < pIds.length; i += 2) {
+        const aId = pIds[i];
+        const bId = pIds[(i + 1) % pIds.length];
+        if (aId === bId) continue;
+        matches.push({
+          prompt: pool[i % pool.length],
+          aId,
+          bId,
+          aText: "",
+          bText: "",
+          votes: {}
+        });
+      }
+      roomRef.update({
+        phase: "write",
+        round: roundNum,
+        matchIdx: 0,
+        matches
+      });
+    }
+
+    $("answer-input").addEventListener("input", (e) => {
+      $("char-count").textContent = `${e.target.value.length}/100`;
+    });
+    $("auto-fill-btn").addEventListener("click", () => {
+      const pick = AUTO_ANSWERS[Math.floor(Math.random() * AUTO_ANSWERS.length)];
+      $("answer-input").value = pick;
+      $("char-count").textContent = `${pick.length}/100`;
+    });
+
+    $("submit-answer-btn").addEventListener("click", async () => {
+      const text = $("answer-input").value.trim() || "Geen commentaar.";
+      const matches = currentRoom.matches || [];
+      for (let i = 0; i < matches.length; i++) {
+        if (matches[i].aId === uid) await roomRef.child(`matches/${i}/aText`).set(text);
+        if (matches[i].bId === uid) await roomRef.child(`matches/${i}/bText`).set(text);
+      }
+    });
+
+    $("host-skip-write-btn").addEventListener("click", () => {
+      roomRef.update({ phase: "vote", matchIdx: 0 });
+    });
+
+    $("vote-a").addEventListener("click", () => {
+      roomRef.child(`matches/${currentRoom.matchIdx}/votes/${uid}`).set("a");
+    });
+    $("vote-b").addEventListener("click", () => {
+      roomRef.child(`matches/${currentRoom.matchIdx}/votes/${uid}`).set("b");
+    });
+
+    $("host-reveal-btn").addEventListener("click", () => {
+      const idx = currentRoom.matchIdx;
+      const m = currentRoom.matches[idx];
+      const votes = Object.values(m.votes || {});
+      const aVotes = votes.filter(v => v === "a").length;
+      const bVotes = votes.filter(v => v === "b").length;
+      const pts = currentRoom.round >= 2 ? 200 : 100;
+      const updates = { phase: "reveal" };
+      if (aVotes > bVotes) {
+        const bonus = (bVotes === 0 && aVotes >= 2) ? 100 : 0;
+        updates[`players/${m.aId}/score`] = (currentRoom.players[m.aId].score || 0) + pts + bonus;
+      } else if (bVotes > aVotes) {
+        const bonus = (aVotes === 0 && bVotes >= 2) ? 100 : 0;
+        updates[`players/${m.bId}/score`] = (currentRoom.players[m.bId].score || 0) + pts + bonus;
+      }
+      roomRef.update(updates);
+    });
+
+    $("host-next-match-btn").addEventListener("click", () => {
+      const nextIdx = currentRoom.matchIdx + 1;
+      if (nextIdx < currentRoom.matches.length) {
+        roomRef.update({ phase: "vote", matchIdx: nextIdx });
+      } else {
+        roomRef.update({ phase: "scores" });
+      }
+    });
+
+    $("host-scores-next-btn").addEventListener("click", () => {
+      if (currentRoom.round >= currentRoom.totalRounds) {
+        const playersReset = {};
+        Object.entries(currentRoom.players).forEach(([id, p]) => {
+          playersReset[id] = { name: p.name, score: 0 };
+        });
+        roomRef.update({ players: playersReset });
+        startRound(1, playersReset, currentRoom.spicy);
+      } else {
+        startRound(currentRoom.round + 1, currentRoom.players, currentRoom.spicy);
+      }
+    });
+
+    function listenRoom() {
+      roomRef.on("value", (snap) => {
+        const data = snap.val();
+        if (!data) return;
+        currentRoom = data;
+        renderRoom(data);
+      });
+    }
+
+    function renderRoom(data) {
+      const playersArr = Object.entries(data.players || {});
+      if (data.phase === "lobby") {
+        $("lobby-code").textContent = data.code;
+        $("lobby-count").textContent = playersArr.length;
+        $("lobby-players").innerHTML = playersArr.map(([, p]) =>
+          `<span class="px-3 py-1.5 rounded-full bg-slate-800 border border-slate-600 text-sm font-semibold">${p.name}</span>`
+        ).join("");
+        $("host-controls").classList.toggle("hidden", !isHost);
+        $("waiting-host-msg").classList.toggle("hidden", isHost);
+        showScreen("screen-lobby");
+      } else if (data.phase === "write") {
+        const matches = data.matches || [];
+        const myMatch = matches.find(m => m.aId === uid || m.bId === uid);
+        const alreadyAnswered = myMatch && ((myMatch.aId === uid && myMatch.aText) || (myMatch.bId === uid && myMatch.bText));
+        const totalSlots = matches.length * 2;
+        const filledSlots = matches.reduce((acc, m) => acc + (m.aText ? 1 : 0) + (m.bText ? 1 : 0), 0);
+
+        $("write-round-badge").textContent = `Ronde ${data.round} / ${data.totalRounds}`;
+        $("write-status").textContent = `${filledSlots}/${totalSlots} klaar`;
+        $("host-skip-write-btn").classList.toggle("hidden", !isHost);
+
+        if (!myMatch || alreadyAnswered) {
+          $("write-form-area").classList.add("hidden");
+          $("write-done-area").classList.remove("hidden");
+        } else {
+          $("write-form-area").classList.remove("hidden");
+          $("write-done-area").classList.add("hidden");
+          $("write-prompt").textContent = myMatch.prompt;
+        }
+        showScreen("screen-write");
+      } else if (data.phase === "vote") {
+        const m = data.matches[data.matchIdx];
+        const votes = Object.values(m.votes || {});
+        $("vote-round-badge").textContent = `Duel ${data.matchIdx + 1} / ${data.matches.length}`;
+        $("vote-count-badge").textContent = `${votes.length} stem(men)`;
+        $("vote-prompt").textContent = m.prompt;
+        $("answer-a-text").textContent = m.aText || "(leeg)";
+        $("answer-b-text").textContent = m.bText || "(leeg)";
+        $("host-reveal-btn").classList.toggle("hidden", !isHost);
+        showScreen("screen-vote");
+      } else if (data.phase === "reveal") {
+        const m = data.matches[data.matchIdx];
+        const votes = Object.values(m.votes || {});
+        const aVotes = votes.filter(v => v === "a").length;
+        const bVotes = votes.filter(v => v === "b").length;
+        const aName = data.players[m.aId]?.name || "A";
+        const bName = data.players[m.bId]?.name || "B";
+        const isWhiplash = (aVotes >= 2 && bVotes === 0) || (bVotes >= 2 && aVotes === 0);
+
+        $("whiplash-badge").classList.toggle("hidden", !isWhiplash);
+        $("reveal-winner-text").textContent = aVotes > bVotes ? `${aName} wint!` : bVotes > aVotes ? `${bName} wint!` : "Gelijkspel!";
+        $("reveal-a-author").textContent = aName;
+        $("reveal-a-text").textContent = m.aText || "(leeg)";
+        $("reveal-a-votes").textContent = `${aVotes} stem(men)`;
+        $("reveal-b-author").textContent = bName;
+        $("reveal-b-text").textContent = m.bText || "(leeg)";
+        $("reveal-b-votes").textContent = `${bVotes} stem(men)`;
+        $("host-next-match-btn").classList.toggle("hidden", !isHost);
+        showScreen("screen-reveal");
+      } else if (data.phase === "scores") {
+        const sorted = Object.values(data.players || {}).sort((a, b) => b.score - a.score);
+        const isFinal = data.round >= data.totalRounds;
+        $("scores-title").textContent = isFinal ? "🏆 Eindstand!" : `Tussenstand na ronde ${data.round}`;
+        $("scores-list").innerHTML = sorted.map((p, i) => `
+          <div class="flex items-center justify-between p-4 rounded-2xl bg-slate-900 border ${i === 0 ? "border-amber-400" : "border-slate-700"}">
+            <span class="font-bold text-white">${i === 0 ? "👑 " : ""}${i + 1}. ${p.name}</span>
+            <span class="font-black text-cyan-400">${p.score} pt</span>
+          </div>
+        `).join("");
+        $("host-scores-next-btn").textContent = isFinal ? "Nieuw spel (zelfde spelers)" : "Start Volgende Ronde";
+        $("host-scores-next-btn").classList.toggle("hidden", !isHost);
+        showScreen("screen-scores");
+      }
+    }
+  </script>
+</body>
+</html>
