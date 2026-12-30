@@ -433,10 +433,14 @@
       </div>
 
       <div id="host-controls" class="hidden space-y-3 pt-1">
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <button id="toggle-spicy" type="button"
             class="py-3 px-3 rounded-2xl bg-[#ff2a85] text-white text-sm qp-btn">
             18+ SPICY: AAN
+          </button>
+          <button id="toggle-drink-mode" type="button"
+            class="py-3 px-3 rounded-2xl bg-[#7cff3a] text-[#0d061c] text-sm qp-btn">
+            🍺 DRANKVERSIE: UIT
           </button>
           <select id="timer-select"
             class="py-3 px-3 rounded-2xl border-3 border-[#0d061c] bg-[#fff9e6] text-[#0d061c] font-black text-sm focus:outline-none">
@@ -641,6 +645,9 @@
     <section id="screen-reveal" class="hidden space-y-5 text-center relative z-10 pop-in">
       <div id="special-badge" class="hidden inline-block px-4 py-1.5 rounded-full font-black tracking-wider text-sm border-2 border-[#0d061c]"></div>
       <h2 id="reveal-winner-text" class="font-display text-4xl text-[#ffe600] drop-shadow-[0_4px_0_#0d061c]"></h2>
+      <div id="drink-penalty-banner"
+        class="hidden rounded-2xl bg-[#ffe600] text-[#0d061c] border-3 border-[#0d061c] px-4 py-2.5 font-black text-sm sm:text-base shadow-[0_5px_0_#0d061c] space-y-1">
+      </div>
       <p id="drumroll-banner" class="hidden font-display text-2xl text-[#00e5ff] animate-pulse">🥁 DRUMROLL...</p>
 
       <div id="reveal-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left transition-transform duration-150">
@@ -1027,6 +1034,7 @@
       isHost: false,
       isTVHost: false,
       autoReveal: true,
+      drinkMode: false,
       roomRef: null,
       reactionsAttached: false,
       lastEmoteSent: 0,
@@ -1057,6 +1065,36 @@
       ALL_SCREENS.forEach(s => $(s).classList.add("hidden"));
       $(id).classList.remove("hidden");
       document.body.classList.toggle("is-home", id === "screen-home");
+    }
+
+    function buildDrinkPenalties(room, m, aVotes, bVotes, totalVotes, isJinx, isQuiplash) {
+      if (!room?.drinkMode) return [];
+      const players = room.players || {};
+      const aName = players[m.aId]?.name || "Speler A";
+      const bName = players[m.bId]?.name || "Speler B";
+      const lines = [];
+
+      if (isJinx) {
+        lines.push(`JINX: ${aName} & ${bName} nemen 3 slokken!`);
+        return lines;
+      }
+
+      if (totalVotes >= 2 && aVotes === 0) {
+        lines.push(`0 stemmen: ${aName} neemt 5 slokken! (HAHAHA de lul)`);
+      }
+      if (totalVotes >= 2 && bVotes === 0) {
+        lines.push(`0 stemmen: ${bName} neemt 5 slokken! (HAHAHA de lul)`);
+      }
+
+      if (isQuiplash) {
+        const winnerName = aVotes > bVotes ? aName : bName;
+        lines.push(`QUIPLASH: de rest neemt 3 slokken — ${winnerName} wijst aan (of Atje)!`);
+      }
+
+      if (m.aSafety && aVotes === 0) lines.push(`Safety Quip-faler: +1 slok voor ${aName}`);
+      if (m.bSafety && bVotes === 0) lines.push(`Safety Quip-faler: +1 slok voor ${bName}`);
+
+      return lines;
     }
 
     function spawnFloatingEmote(emoji) {
@@ -1186,7 +1224,7 @@
     }
 
     function genCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const chars = "ABCDEFGHJKLMQRSTUVWXYZ23456789";
       return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
     }
 
@@ -1641,7 +1679,7 @@
       try {
         await state.roomRef.set({
           code: state.roomCode, hostId: uid, gameMode: state.selectedGameMode,
-          phase: "lobby", round: 1, spicy: true, autoReveal: true, timerSec: 60,
+          phase: "lobby", round: 1, spicy: true, drinkMode: false, autoReveal: true, timerSec: 60,
           losTurnSec: parseInt($("los-turn-timer-select").value, 10) || 8,
           deadline: null, matchIdx: 0, customPrompts, players: initialPlayers
         });
@@ -1696,6 +1734,13 @@
       state.spicyMode = !state.spicyMode;
       $("toggle-spicy").textContent = state.spicyMode ? "18+ SPICY: AAN" : "18+ SPICY: UIT";
       if (state.roomRef && state.isHost) state.roomRef.update({ spicy: state.spicyMode });
+    });
+
+    $("toggle-drink-mode").addEventListener("click", () => {
+      SFX.click();
+      state.drinkMode = !state.drinkMode;
+      $("toggle-drink-mode").textContent = state.drinkMode ? "🍺 DRANKVERSIE: AAN" : "🍺 DRANKVERSIE: UIT";
+      if (state.roomRef && state.isHost) state.roomRef.update({ drinkMode: state.drinkMode });
     });
 
     $("toggle-autoreveal").addEventListener("click", () => {
@@ -1925,6 +1970,8 @@
 
       if (data.phase === "lobby") {
         clearInterval(state.cutsceneTimer);
+        state.drinkMode = !!data.drinkMode;
+        $("toggle-drink-mode").textContent = state.drinkMode ? "🍺 DRANKVERSIE: AAN" : "🍺 DRANKVERSIE: UIT";
         $("lobby-code").textContent = data.code;
         renderLobbyQR(data.code);
         $("lobby-count").textContent = playersArr.length;
@@ -2209,6 +2256,15 @@
           badge.className = "inline-block px-4 py-1.5 rounded-full bg-[#ffe600] border-2 border-[#0d061c] text-[#0d061c] font-black tracking-wider text-sm";
         } else {
           badge.className = "hidden";
+        }
+
+        const drinkBanner = $("drink-penalty-banner");
+        const penalties = buildDrinkPenalties(data, m, aVotes, bVotes, totalVotes, isJinx, isQuiplash);
+        if (penalties.length) {
+          drinkBanner.innerHTML = penalties.map(p => `<div>🍺 ${escapeHtml(p)}</div>`).join("");
+          drinkBanner.classList.remove("hidden");
+        } else {
+          drinkBanner.classList.add("hidden");
         }
 
         $("reveal-winner-text").textContent = isJinx ? "JINX!" : aWins ? `${aPlayer.name} WINT!` : bWins ? `${bPlayer.name} WINT!` : "GELIJKSPEL!";
