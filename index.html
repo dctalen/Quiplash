@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PARTY HUB — WHIPLASH 3 &amp; LAST ONE STANDING</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@500;700;800;900&display=swap');
 
@@ -324,7 +325,6 @@
 
     <!-- 1. HOME -->
     <section id="screen-home" class="space-y-5 relative z-10">
-      <!-- Spelkeuze Hub -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <button type="button" data-game-mode="whiplash"
           class="game-mode-card text-left p-4 rounded-2xl bg-[#0d061c]/90 border-4 border-[#ffe600] transition">
@@ -391,15 +391,23 @@
 
     <!-- 2. LOBBY -->
     <section id="screen-lobby" class="hidden space-y-5 relative z-10">
-      <div class="qp-prompt-banner p-4 rounded-3xl text-center space-y-2">
+      <div class="qp-prompt-banner p-4 sm:p-5 rounded-3xl text-center space-y-3">
         <p class="text-xs uppercase tracking-widest font-black">Kamercode · <span id="lobby-mode-badge">WHIPLASH 3</span></p>
-        <div class="flex items-center justify-center gap-3">
-          <span id="lobby-code" class="text-4xl font-mono font-black tracking-widest text-[#0d061c]">----</span>
-          <button id="copy-code-btn" type="button" class="text-xs px-3 py-1.5 rounded-xl bg-[#0d061c] text-[#ffe600] font-black">
-            Kopieer
-          </button>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-center gap-3">
+              <span id="lobby-code" class="text-4xl font-mono font-black tracking-widest text-[#0d061c]">----</span>
+              <button id="copy-code-btn" type="button" class="text-xs px-3 py-1.5 rounded-xl bg-[#0d061c] text-[#ffe600] font-black">
+                Kopieer
+              </button>
+            </div>
+            <p id="lobby-rules-desc" class="text-xs font-bold">2 t/m 12 spelers · Ronde 1 → Ronde 2 (2x) → Thriplash (3x) → Last Lash.</p>
+          </div>
+          <div class="bg-white p-2 rounded-2xl border-3 border-[#0d061c] shrink-0 flex flex-col items-center">
+            <div id="lobby-qr" class="w-[104px] h-[104px] flex items-center justify-center"></div>
+            <span class="text-[10px] font-black text-[#0d061c] mt-1">Scan om te joinen</span>
+          </div>
         </div>
-        <p id="lobby-rules-desc" class="text-xs font-bold">2 t/m 12 spelers · Ronde 1 → Ronde 2 (2x) → Thriplash (3x) → Last Lash.</p>
       </div>
 
       <div class="space-y-2.5">
@@ -663,10 +671,14 @@
       </button>
     </section>
 
-    <!-- 8. SCORES -->
+    <!-- 8. SCORES & RECAP -->
     <section id="screen-scores" class="hidden space-y-5 relative z-10 pop-in">
       <h2 id="scores-title" class="font-display text-4xl text-center text-[#ffe600] drop-shadow-[0_4px_0_#0d061c]">TUSSENSTAND</h2>
       <div id="scores-list" class="space-y-2.5"></div>
+      <div id="end-recap-card" class="hidden rounded-3xl bg-[#0d061c]/90 border-4 border-[#00e5ff] p-4 sm:p-5 space-y-3">
+        <p class="font-display text-2xl text-[#00e5ff] text-center">AVOND-RECAP</p>
+        <div id="end-recap-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left"></div>
+      </div>
       <button id="host-scores-next-btn" type="button"
         class="hidden w-full py-4 rounded-2xl text-xl text-[#0d061c] bg-[#7cff3a] qp-btn">
         VOLGENDE RONDE
@@ -780,6 +792,30 @@
         osc.start(c.currentTime + delay);
         osc.stop(c.currentTime + delay + dur + 0.02);
       }
+      function cheerBurst() {
+        const c = ensureCtx();
+        if (!c) return;
+        const len = Math.floor(c.sampleRate * 0.75);
+        const buf = c.createBuffer(1, len, c.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          const env = Math.sin((i / len) * Math.PI);
+          data[i] = (Math.random() * 2 - 1) * env * 0.35;
+        }
+        const noise = c.createBufferSource();
+        noise.buffer = buf;
+        const filter = c.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(1400, c.currentTime);
+        filter.Q.setValueAtTime(0.9, c.currentTime);
+        const g = c.createGain();
+        g.gain.setValueAtTime(0.16, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.75);
+        noise.connect(filter);
+        filter.connect(g);
+        g.connect(c.destination);
+        noise.start();
+      }
       return {
         setEnabled(v) { enabled = v; },
         isEnabled() { return enabled; },
@@ -787,7 +823,10 @@
         lock() { tone(660, 0.09, "triangle", 0.08); tone(880, 0.14, "triangle", 0.08, 0.08); },
         jinx() { tone(180, 0.25, "sawtooth", 0.09); tone(140, 0.35, "sawtooth", 0.09, 0.18); },
         win() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.16, "triangle", 0.09, i * 0.08)); },
-        quiplash() { [587, 740, 880, 1175, 1480].forEach((f, i) => tone(f, 0.2, "square", 0.06, i * 0.07)); }
+        quiplash() {
+          [587, 740, 880, 1175, 1480].forEach((f, i) => tone(f, 0.2, "square", 0.065, i * 0.07));
+          cheerBurst();
+        }
       };
     })();
 
@@ -986,25 +1025,14 @@
     ];
 
     const LOS_CATEGORIES_NORMAL = [
-      "Automerken",
-      "Biermerken",
-      "Nederlandse voetbalclubs",
-      "Snacks uit de frituur",
-      "Dingen die je in een tent vindt",
-      "Landen in Europa",
-      "Kledingstukken",
-      "Supermarkten in Nederland",
-      "Beroepen",
-      "Muziekartiesten"
+      "Automerken", "Biermerken", "Nederlandse voetbalclubs", "Snacks uit de frituur",
+      "Dingen die je in een tent vindt", "Landen in Europa", "Kledingstukken",
+      "Supermarkten in Nederland", "Beroepen", "Muziekartiesten"
     ];
 
     const LOS_CATEGORIES_SPICY = [
-      "Slechtste 18+ smoesjes",
-      "Dingen die je nooit in bed wilt horen",
-      "Rode vlaggen op een date",
-      "18+ bijnamen voor een ex",
-      "Dingen die je na 5 bier doet",
-      "Gênante plekken om in slaap te vallen"
+      "Slechtste 18+ smoesjes", "Dingen die je nooit in bed wilt horen", "Rode vlaggen op een date",
+      "18+ bijnamen voor een ex", "Dingen die je na 5 bier doet", "Gênante plekken om in slaap te vallen"
     ];
 
     const SAFETY_QUIPS = [
@@ -1069,6 +1097,7 @@
       lastRenderedPhaseKey: "",
       lastRevealKey: "",
       lastScoresKey: "",
+      lastQrCode: "",
       submitting: false,
       autoRevealingKey: "",
       usedSafetyIndices: new Set()
@@ -1083,6 +1112,19 @@
       ALL_SCREENS.forEach(s => $(s).classList.add("hidden"));
       $(id).classList.remove("hidden");
       document.body.classList.toggle("is-home", id === "screen-home");
+    }
+
+    function renderLobbyQR(code) {
+      const box = $("lobby-qr");
+      if (!box || !code || state.lastQrCode === code) return;
+      state.lastQrCode = code;
+      box.innerHTML = "";
+      const url = `${window.location.origin}${window.location.pathname}?code=${encodeURIComponent(code)}`;
+      if (window.QRCode) {
+        new QRCode(box, { text: url, width: 100, height: 100, correctLevel: QRCode.CorrectLevel.M });
+      } else {
+        box.innerHTML = `<span class="font-mono font-black text-xs text-[#0d061c]">${escapeHtml(code)}</span>`;
+      }
     }
 
     function syncGameModeUI(mode) {
@@ -1107,11 +1149,7 @@
     }
 
     function parseLines(rawText, limit = 120) {
-      return String(rawText || "")
-        .split(/\r?\n/)
-        .map(line => line.trim())
-        .filter(Boolean)
-        .slice(0, limit);
+      return String(rawText || "").split(/\r?\n/).map(line => line.trim()).filter(Boolean).slice(0, limit);
     }
 
     function loadSavedCustomPromptsText() {
@@ -1220,6 +1258,7 @@
       state.roomRef = null;
       state.currentRoom = null;
       state.lastRenderedPhaseKey = "";
+      state.lastQrCode = "";
       state.autoRevealingKey = "";
       $("header-timer").classList.add("hidden");
       $("role-badge").classList.add("hidden");
@@ -1274,6 +1313,9 @@
       });
     }
     initAvatarPicker();
+
+    const urlCode = new URLSearchParams(window.location.search).get("code");
+    if (urlCode) $("join-code-input").value = urlCode.trim().toUpperCase().slice(0, 4);
 
     document.querySelectorAll(".game-mode-card").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -1331,9 +1373,7 @@
       const basePool = isTriple
         ? TRIPLE_PROMPTS
         : (isSpicy ? [...PROMPTS_SPICY, ...PROMPTS_NORMAL] : [...PROMPTS_NORMAL]);
-      const combinedPool = (!isTriple && customPrompts.length)
-        ? [...customPrompts, ...basePool]
-        : basePool;
+      const combinedPool = (!isTriple && customPrompts.length) ? [...customPrompts, ...basePool] : basePool;
       const matchesNeeded = Math.max(1, pIds.length === 2 ? 1 : pIds.length);
       const pool = pickFreshPool(combinedPool, matchesNeeded);
 
@@ -1349,22 +1389,16 @@
         const prompt = pool[i % pool.length];
         const matchIndex = matches.length;
         matches.push({
-          prompt, isTriple, aId, bId,
-          aText: "", bText: "",
-          aSafety: false, bSafety: false,
-          votes: {}, scored: false
+          prompt, isTriple, aId, bId, aText: "", bText: "",
+          aSafety: false, bSafety: false, votes: {}, scored: false
         });
         promptAssignments[aId].push({ matchIndex, slot: "a", prompt, isTriple });
         promptAssignments[bId].push({ matchIndex, slot: "b", prompt, isTriple });
       }
 
       state.roomRef.update({
-        phase: "cutscene",
-        round: roundNum,
-        matchIdx: 0,
-        matches,
-        promptAssignments,
-        deadline: null
+        phase: "cutscene", round: roundNum, matchIdx: 0,
+        matches, promptAssignments, deadline: null
       });
     }
 
@@ -1374,13 +1408,8 @@
       const submissions = {};
       Object.keys(playersObj || {}).forEach(id => { submissions[id] = ""; });
       state.roomRef.update({
-        phase: "cutscene",
-        round: 4,
-        lashPrompt: prompt,
-        lashSubmissions: submissions,
-        lashVotes: {},
-        lashScored: false,
-        deadline: null
+        phase: "cutscene", round: 4, lashPrompt: prompt,
+        lashSubmissions: submissions, lashVotes: {}, lashScored: false, deadline: null
       });
     }
 
@@ -1396,18 +1425,12 @@
       const pIds = shuffle(Object.keys(room.players || {}));
       const turnSec = Number(room.losTurnSec ?? 8);
       const updates = {
-        phase: "los",
-        gameMode: "los",
-        losCategory: pickLOSCategory(room),
-        losTurnOrder: pIds,
-        losTurnIdx: 0,
-        losUsed: {},
+        phase: "los", gameMode: "los", losCategory: pickLOSCategory(room),
+        losTurnOrder: pIds, losTurnIdx: 0, losUsed: {},
         losLastEvent: "Nieuwe ronde gestart!",
         losDeadline: turnSec > 0 ? Date.now() + turnSec * 1000 : null
       };
-      pIds.forEach(pid => {
-        updates[`players/${pid}/alive`] = true;
-      });
+      pIds.forEach(pid => { updates[`players/${pid}/alive`] = true; });
       state.roomRef.update(updates);
     }
 
@@ -1439,6 +1462,7 @@
         updates[`players/${winnerId}/score`] = (players[winnerId]?.score || 0) + 1000;
         updates.losLastEvent = `🏆 ${players[winnerId]?.name || "Winnaar"} is LAST ONE STANDING (+1000 PT)!`;
         updates.losDeadline = null;
+        SFX.quiplash();
         launchConfetti(80);
       } else {
         const curIdx = order.indexOf(targetPid);
@@ -1482,6 +1506,48 @@
       await state.roomRef.update(updates);
     }
 
+    function buildEndRecap(data) {
+      const players = data.players || {};
+      const matches = data.matches || [];
+      let bestQuote = { text: "Nog geen duel", author: "-" };
+      let bestVotes = -1;
+      const safetyCounts = {};
+      const jinxCounts = {};
+
+      matches.forEach(m => {
+        const votesObj = m.votes || {};
+        const aVotes = Object.values(votesObj).filter(v => v === "a").length;
+        const bVotes = Object.values(votesObj).filter(v => v === "b").length;
+        if (m.aText && aVotes > bestVotes) {
+          bestVotes = aVotes;
+          bestQuote = { text: m.aText, author: players[m.aId]?.name || "Speler" };
+        }
+        if (m.bText && bVotes > bestVotes) {
+          bestVotes = bVotes;
+          bestQuote = { text: m.bText, author: players[m.bId]?.name || "Speler" };
+        }
+        if (m.aSafety) safetyCounts[m.aId] = (safetyCounts[m.aId] || 0) + 1;
+        if (m.bSafety) safetyCounts[m.bId] = (safetyCounts[m.bId] || 0) + 1;
+        if (m.isJinx) {
+          jinxCounts[m.aId] = (jinxCounts[m.aId] || 0) + 1;
+          jinxCounts[m.bId] = (jinxCounts[m.bId] || 0) + 1;
+        }
+      });
+
+      const topCountEntry = (map) => {
+        const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+        if (!entries.length) return "Niemand";
+        const [pid, cnt] = entries[0];
+        return `${players[pid]?.name || "Speler"} (${cnt}x)`;
+      };
+
+      return [
+        { label: "Beste quote", value: `"${bestQuote.text}"`, sub: bestQuote.author },
+        { label: "Meeste Safety Quips", value: topCountEntry(safetyCounts), sub: "Geen idee-kampioen" },
+        { label: "Grootste Jinx", value: topCountEntry(jinxCounts), sub: "Zelfde gedachte" }
+      ];
+    }
+
     function listenRoom() {
       state.roomRef.on("value", (snap) => {
         const data = snap.val();
@@ -1509,9 +1575,7 @@
       state.usedSafetyIndices.add(cardIdx);
       const card = document.querySelector(`[data-safety-card="${cardIdx}"]`);
       if (!card) return;
-      card.querySelectorAll(".quiplash-input").forEach(inp => {
-        inp.value = randomSafetyQuip();
-      });
+      card.querySelectorAll(".quiplash-input").forEach(inp => { inp.value = randomSafetyQuip(); });
     }
     window.applySafetyToCard = applySafetyToCard;
 
@@ -1558,11 +1622,8 @@
     $("cutscene-skip-btn").addEventListener("click", () => {
       SFX.click();
       clearInterval(state.cutsceneTimer);
-      if (state.isHost && state.currentRoom?.phase === "cutscene") {
-        finishCutsceneToWrite();
-      } else {
-        showScreen("screen-write");
-      }
+      if (state.isHost && state.currentRoom?.phase === "cutscene") finishCutsceneToWrite();
+      else showScreen("screen-write");
     });
 
     $("host-cutscene-go-btn").addEventListener("click", () => {
@@ -1590,19 +1651,10 @@
       const initialPlayers = isTV ? {} : { [uid]: { name, avatar: state.selectedAvatar, score: 0, alive: true } };
       try {
         await state.roomRef.set({
-          code: state.roomCode,
-          hostId: uid,
-          gameMode: state.selectedGameMode,
-          phase: "lobby",
-          round: 1,
-          spicy: true,
-          autoReveal: true,
-          timerSec: 60,
+          code: state.roomCode, hostId: uid, gameMode: state.selectedGameMode,
+          phase: "lobby", round: 1, spicy: true, autoReveal: true, timerSec: 60,
           losTurnSec: parseInt($("los-turn-timer-select").value, 10) || 8,
-          deadline: null,
-          matchIdx: 0,
-          customPrompts,
-          players: initialPlayers
+          deadline: null, matchIdx: 0, customPrompts, players: initialPlayers
         });
         listenRoom();
       } catch (e) {
@@ -1622,9 +1674,7 @@
         if (!snap.exists()) return showError("Kamer niet gevonden.");
         const roomData = snap.val();
         const existingPlayers = Object.values(roomData.players || {});
-        if (existingPlayers.length >= MAX_PLAYERS) {
-          return showError(`Deze kamer zit vol (max ${MAX_PLAYERS} spelers).`);
-        }
+        if (existingPlayers.length >= MAX_PLAYERS) return showError(`Deze kamer zit vol (max ${MAX_PLAYERS} spelers).`);
         const takenAvatars = new Set(existingPlayers.map(p => p.avatar));
         if (takenAvatars.has(state.selectedAvatar)) {
           const avName = AVATARS.find(a => a.id === state.selectedAvatar)?.name || "dit poppetje";
@@ -1662,17 +1712,14 @@
     $("toggle-autoreveal").addEventListener("click", () => {
       SFX.click();
       state.autoReveal = !state.autoReveal;
-      $("toggle-autoreveal").textContent = state.autoReveal
-        ? "AUTO-UITSLAG BIJ VOLLE STEMMEN: AAN"
-        : "AUTO-UITSLAG BIJ VOLLE STEMMEN: UIT";
+      $("toggle-autoreveal").textContent = state.autoReveal ? "AUTO-UITSLAG BIJ VOLLE STEMMEN: AAN" : "AUTO-UITSLAG BIJ VOLLE STEMMEN: UIT";
       if (state.roomRef && state.isHost) state.roomRef.update({ autoReveal: state.autoReveal });
     });
 
     $("switch-to-los-btn").addEventListener("click", () => {
       if (!state.isHost || !state.roomRef) return;
       SFX.click();
-      const nextMode = state.currentRoom?.gameMode === "los" ? "whiplash" : "los";
-      state.roomRef.update({ gameMode: nextMode });
+      state.roomRef.update({ gameMode: state.currentRoom?.gameMode === "los" ? "whiplash" : "los" });
     });
 
     $("save-custom-prompts-btn").addEventListener("click", async () => {
@@ -1719,7 +1766,6 @@
       }
     });
 
-    // LAST ONE STANDING acties
     $("los-submit-btn").addEventListener("click", async () => {
       const room = state.currentRoom;
       if (!room || room.phase !== "los" || state.isTVHost) return;
@@ -1735,11 +1781,8 @@
       const alreadyUsed = Object.values(used).some(u => normalizeAnswer(u.word) === norm);
       if (alreadyUsed) {
         SFX.jinx();
-        if (state.isHost) {
-          await eliminateLOSPlayer(uid, `dubbel woord "${raw}"`);
-        } else {
-          $("los-status-msg").textContent = `"${raw}" is al genoemd! Wacht op de host.`;
-        }
+        if (state.isHost) await eliminateLOSPlayer(uid, `dubbel woord "${raw}"`);
+        else $("los-status-msg").textContent = `"${raw}" is al genoemd! Wacht op de host.`;
         return;
       }
 
@@ -1768,17 +1811,13 @@
       const order = room.losTurnOrder || [];
       const nextIdx = nextAliveTurnIdx(order, room.players || {}, room.losTurnIdx || 0);
       const turnSec = Number(room.losTurnSec ?? 8);
-      state.roomRef.update({
-        losTurnIdx: nextIdx,
-        losDeadline: turnSec > 0 ? Date.now() + turnSec * 1000 : null
-      });
+      state.roomRef.update({ losTurnIdx: nextIdx, losDeadline: turnSec > 0 ? Date.now() + turnSec * 1000 : null });
     });
 
     $("los-host-elim-btn").addEventListener("click", () => {
       const room = state.currentRoom;
       if (!state.isHost || !room) return;
-      const order = room.losTurnOrder || [];
-      const activePid = order[room.losTurnIdx || 0];
+      const activePid = (room.losTurnOrder || [])[room.losTurnIdx || 0];
       if (activePid) eliminateLOSPlayer(activePid, "afgekeurd");
     });
 
@@ -1788,14 +1827,11 @@
       startLOSRound(state.currentRoom);
     });
 
-    // WHIPLASH 3 acties
     $("safety-all-btn").addEventListener("click", () => {
       SFX.click();
       document.querySelectorAll("[data-safety-card]").forEach((card, idx) => {
         state.usedSafetyIndices.add(idx);
-        card.querySelectorAll(".quiplash-input").forEach(inp => {
-          inp.value = randomSafetyQuip();
-        });
+        card.querySelectorAll(".quiplash-input").forEach(inp => { inp.value = randomSafetyQuip(); });
       });
     });
 
@@ -1829,11 +1865,8 @@
 
     $("host-skip-write-btn").addEventListener("click", () => {
       SFX.click();
-      if (state.currentRoom.phase === "lash-write") {
-        state.roomRef.update({ phase: "lash-vote", deadline: null });
-      } else {
-        state.roomRef.update({ phase: "vote", matchIdx: 0, deadline: null });
-      }
+      if (state.currentRoom.phase === "lash-write") state.roomRef.update({ phase: "lash-vote", deadline: null });
+      else state.roomRef.update({ phase: "vote", matchIdx: 0, deadline: null });
     });
 
     $("vote-a").addEventListener("click", () => {
@@ -1855,11 +1888,8 @@
     $("host-next-match-btn").addEventListener("click", () => {
       SFX.click();
       const nextIdx = state.currentRoom.matchIdx + 1;
-      if (nextIdx < state.currentRoom.matches.length) {
-        state.roomRef.update({ phase: "vote", matchIdx: nextIdx });
-      } else {
-        state.roomRef.update({ phase: "scores" });
-      }
+      if (nextIdx < state.currentRoom.matches.length) state.roomRef.update({ phase: "vote", matchIdx: nextIdx });
+      else state.roomRef.update({ phase: "scores" });
     });
 
     $("host-lash-reveal-btn").addEventListener("click", async () => {
@@ -1885,13 +1915,10 @@
       SFX.lock();
       state.usedSafetyIndices.clear();
       const customPrompts = Array.isArray(state.currentRoom.customPrompts) ? state.currentRoom.customPrompts : [];
-      if (state.currentRoom.round === 1) {
-        prepareRoundWithCutscene(2, state.currentRoom.players, state.currentRoom.spicy, customPrompts);
-      } else if (state.currentRoom.round === 2) {
-        prepareRoundWithCutscene(3, state.currentRoom.players, state.currentRoom.spicy, customPrompts);
-      } else if (state.currentRoom.round === 3) {
-        prepareLastLashWithCutscene(state.currentRoom.players, state.currentRoom.spicy);
-      } else {
+      if (state.currentRoom.round === 1) prepareRoundWithCutscene(2, state.currentRoom.players, state.currentRoom.spicy, customPrompts);
+      else if (state.currentRoom.round === 2) prepareRoundWithCutscene(3, state.currentRoom.players, state.currentRoom.spicy, customPrompts);
+      else if (state.currentRoom.round === 3) prepareLastLashWithCutscene(state.currentRoom.players, state.currentRoom.spicy);
+      else {
         const reset = {};
         Object.entries(state.currentRoom.players || {}).forEach(([id, p]) => {
           reset[id] = { name: p.name, avatar: p.avatar || "cyan_grin", score: 0, alive: true };
@@ -1908,6 +1935,7 @@
       if (data.phase === "lobby") {
         clearInterval(state.cutsceneTimer);
         $("lobby-code").textContent = data.code;
+        renderLobbyQR(data.code);
         $("lobby-count").textContent = playersArr.length;
         $("lobby-mode-badge").textContent = isLOSMode ? "LAST ONE STANDING" : "WHIPLASH 3";
         $("lobby-rules-desc").textContent = isLOSMode
@@ -1979,10 +2007,7 @@
         }).join("");
 
         const tickClock = () => {
-          if (!data.losDeadline) {
-            $("los-turn-clock").textContent = "∞";
-            return;
-          }
+          if (!data.losDeadline) { $("los-turn-clock").textContent = "∞"; return; }
           const left = Math.max(0, Math.ceil((data.losDeadline - Date.now()) / 1000));
           $("los-turn-clock").textContent = `${left}s`;
           if (left <= 0 && state.isHost && aliveList.length > 1 && activePid) {
@@ -1992,7 +2017,6 @@
         };
         tickClock();
         state.losInterval = setInterval(tickClock, 350);
-
         showScreen("screen-los");
         return;
       }
@@ -2146,9 +2170,8 @@
         $("vote-b").disabled = state.isTVHost || isAuthor;
         $("vote-msg").textContent = state.isTVHost
           ? "TV / Host-scherm — stem op je telefoon!"
-          : isAuthor
-            ? "Je kunt niet op je eigen duel stemmen."
-            : votesObj[uid] ? `Gestemd op Optie ${votesObj[uid].toUpperCase()}!` : "Kies het beste antwoord!";
+          : isAuthor ? "Je kunt niet op je eigen duel stemmen."
+          : votesObj[uid] ? `Gestemd op Optie ${votesObj[uid].toUpperCase()}!` : "Kies het beste antwoord!";
         $("host-reveal-btn").classList.toggle("hidden", !state.isHost);
         showScreen("screen-vote");
 
@@ -2156,9 +2179,7 @@
         if (state.isHost && data.autoReveal && eligibleVoters > 0 && voteCount >= eligibleVoters && state.autoRevealingKey !== autoKey) {
           state.autoRevealingKey = autoKey;
           setTimeout(() => {
-            if (state.currentRoom?.phase === "vote" && state.currentRoom?.matchIdx === data.matchIdx) {
-              triggerRevealMatch();
-            }
+            if (state.currentRoom?.phase === "vote" && state.currentRoom?.matchIdx === data.matchIdx) triggerRevealMatch();
           }, 900);
         }
         return;
@@ -2270,6 +2291,21 @@
           </div>
         `).join("");
 
+        const recapCard = $("end-recap-card");
+        if (isFinal) {
+          const items = buildEndRecap(data);
+          $("end-recap-grid").innerHTML = items.map(it => `
+            <div class="rounded-2xl bg-[#1b0942] border-2 border-[#ffe600]/50 p-3 space-y-1">
+              <p class="text-[10px] uppercase font-black text-[#ffe600]">${escapeHtml(it.label)}</p>
+              <p class="text-sm font-extrabold text-white break-words">${escapeHtml(it.value)}</p>
+              <p class="text-[11px] font-bold text-[#00e5ff]">${escapeHtml(it.sub)}</p>
+            </div>
+          `).join("");
+          recapCard.classList.remove("hidden");
+        } else {
+          recapCard.classList.add("hidden");
+        }
+
         const scoresKey = `scores-${data.round}-${isFinal}`;
         if (state.lastScoresKey !== scoresKey) {
           state.lastScoresKey = scoresKey;
@@ -2279,13 +2315,10 @@
         }
 
         const btn = $("host-scores-next-btn");
-        btn.textContent = data.round === 1
-          ? "RONDE 2 FILMPJE & 2X PUNTEN"
-          : data.round === 2
-            ? "RONDE 3 FILMPJE: THRIPLASH (3X)"
-            : data.round === 3
-              ? "FINALE FILMPJE: LAST LASH"
-              : "NIEUW SPEL (TERUG NAAR LOBBY)";
+        btn.textContent = data.round === 1 ? "RONDE 2 FILMPJE & 2X PUNTEN"
+          : data.round === 2 ? "RONDE 3 FILMPJE: THRIPLASH (3X)"
+          : data.round === 3 ? "FINALE FILMPJE: LAST LASH"
+          : "NIEUW SPEL (TERUG NAAR LOBBY)";
         btn.classList.toggle("hidden", !state.isHost);
         showScreen("screen-scores");
       }
