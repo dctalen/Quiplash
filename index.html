@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WHIPLASH 3 — Quiplash Edition (18+)</title>
+  <title>PARTY HUB — WHIPLASH 3 &amp; LAST ONE STANDING</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@500;700;800;900&display=swap');
@@ -32,7 +32,6 @@
       overflow-x: hidden;
     }
 
-    /* === Draaiend podiumwiel + 12 rechtopstaande poppetjes in een cirkel === */
     #bg-spinner-stage {
       position: fixed;
       inset: 0;
@@ -116,7 +115,6 @@
       letter-spacing: 0.03em;
     }
 
-    /* Op het startscherm: kaart met gele rand */
     body.is-home .qp-panel {
       background: linear-gradient(180deg, rgba(35, 11, 82, 0.92) 0%, rgba(18, 6, 44, 0.95) 100%);
       border: 4px solid var(--qp-yellow);
@@ -126,7 +124,6 @@
       backdrop-filter: blur(8px);
     }
 
-    /* In de lobby en tijdens het spel: groot vak weg */
     body:not(.is-home) .qp-panel {
       background: transparent;
       border: none;
@@ -283,7 +280,6 @@
 </head>
 <body class="is-home flex flex-col items-center justify-center p-3 sm:p-6">
 
-  <!-- Draaiend podiumwiel met 12 poppetjes op de achtergrond -->
   <div id="bg-spinner-stage" aria-hidden="true">
     <div class="wheel-rays"></div>
     <div class="wheel-ring"></div>
@@ -299,7 +295,7 @@
     <!-- Top Bar -->
     <div class="flex flex-wrap items-center justify-between gap-2 relative z-10">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ffe600] text-[#0d061c] border-2 border-[#0d061c] text-xs font-black tracking-wider uppercase">
-        <span>18+ QUIPLASH 3 · MAX 12</span>
+        <span id="top-mode-label">PARTY HUB · 18+ · MAX 12</span>
         <span id="role-badge" class="hidden px-2 py-0.5 rounded-full bg-[#ff2a85] text-white font-black">TV</span>
         <span id="header-timer" class="hidden px-2 py-0.5 rounded-full bg-[#00e5ff] text-[#0d061c] font-mono font-black">0s</span>
       </div>
@@ -322,12 +318,33 @@
 
     <!-- Titel -->
     <div class="text-center space-y-1 relative z-10">
-      <h1 class="text-6xl sm:text-7xl qp-logo leading-none">WHIPLASH 3</h1>
-      <p class="text-[#fff9e6]/85 text-sm font-bold tracking-wide">Twee tickets naar Chucklesville — Safety Quips, Thriplash &amp; Last Lash.</p>
+      <h1 id="main-title" class="text-5xl sm:text-7xl qp-logo leading-none">PARTY HUB</h1>
+      <p id="main-subtitle" class="text-[#fff9e6]/85 text-sm font-bold tracking-wide">Kies WHIPLASH 3 of LAST ONE STANDING — telefoon + TV.</p>
     </div>
 
     <!-- 1. HOME -->
     <section id="screen-home" class="space-y-5 relative z-10">
+      <!-- Spelkeuze Hub -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button type="button" data-game-mode="whiplash"
+          class="game-mode-card text-left p-4 rounded-2xl bg-[#0d061c]/90 border-4 border-[#ffe600] transition">
+          <div class="flex items-center justify-between">
+            <span class="font-display text-2xl text-[#ffe600]">WHIPLASH 3</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#ff2a85] text-white font-black">DUELS</span>
+          </div>
+          <p class="text-xs text-purple-100/80 font-bold mt-1">Safety Quips, Thriplash &amp; Last Lash finale.</p>
+        </button>
+
+        <button type="button" data-game-mode="los"
+          class="game-mode-card text-left p-4 rounded-2xl bg-[#0d061c]/70 border-3 border-white/25 hover:border-[#00e5ff] transition">
+          <div class="flex items-center justify-between">
+            <span class="font-display text-2xl text-[#00e5ff]">LAST ONE STANDING</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#7cff3a] text-[#0d061c] font-black">AFVAL</span>
+          </div>
+          <p class="text-xs text-purple-100/80 font-bold mt-1">Om de beurt een categorie. Dubbel of te laat = AF!</p>
+        </button>
+      </div>
+
       <div class="space-y-2">
         <label class="text-xs uppercase tracking-wider text-[#ffe600] font-black">Jouw naam</label>
         <input id="player-name" type="text" placeholder="Bijv. Daniël..." maxlength="16"
@@ -346,7 +363,7 @@
         <input id="tv-host-checkbox" type="checkbox" class="w-5 h-5 accent-[#ffe600]" />
         <div class="text-xs">
           <p class="font-black text-[#ffe600]">Open als TV / Host-scherm</p>
-          <p class="text-purple-100/80">Laptop of tv als podium; spelers typen en stemmen op hun telefoon.</p>
+          <p class="text-purple-100/80">Laptop of tv als podium; spelers spelen mee op hun telefoon.</p>
         </div>
       </label>
 
@@ -375,14 +392,14 @@
     <!-- 2. LOBBY -->
     <section id="screen-lobby" class="hidden space-y-5 relative z-10">
       <div class="qp-prompt-banner p-4 rounded-3xl text-center space-y-2">
-        <p class="text-xs uppercase tracking-widest font-black">Kamercode</p>
+        <p class="text-xs uppercase tracking-widest font-black">Kamercode · <span id="lobby-mode-badge">WHIPLASH 3</span></p>
         <div class="flex items-center justify-center gap-3">
           <span id="lobby-code" class="text-4xl font-mono font-black tracking-widest text-[#0d061c]">----</span>
           <button id="copy-code-btn" type="button" class="text-xs px-3 py-1.5 rounded-xl bg-[#0d061c] text-[#ffe600] font-black">
             Kopieer
           </button>
         </div>
-        <p class="text-xs font-bold">2 t/m 12 spelers · Ronde 1 → Ronde 2 (2x) → Thriplash (3x) → Last Lash.</p>
+        <p id="lobby-rules-desc" class="text-xs font-bold">2 t/m 12 spelers · Ronde 1 → Ronde 2 (2x) → Thriplash (3x) → Last Lash.</p>
       </div>
 
       <div class="space-y-2.5">
@@ -406,37 +423,63 @@
             <option value="90">Timer: 90s</option>
           </select>
         </div>
-        <button id="toggle-autoreveal" type="button"
-          class="w-full py-2.5 px-3 rounded-2xl bg-[#00e5ff] text-[#0d061c] text-xs qp-btn">
-          AUTO-UITSLAG BIJ VOLLE STEMMEN: AAN
-        </button>
 
-        <!-- Eigen prompts invoerveld voor de host -->
-        <div class="rounded-2xl bg-[#0d061c]/85 border-2 border-[#ffe600]/60 p-3.5 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <label for="custom-prompts-input" class="text-xs uppercase tracking-wider text-[#ffe600] font-black">
-              Eigen 18+ / vriendengroep-prompts (1 per regel)
-            </label>
-            <span id="custom-prompts-count" class="text-[11px] font-mono text-[#00e5ff] font-bold">0 eigen</span>
+        <div id="whiplash-host-options" class="space-y-3">
+          <button id="toggle-autoreveal" type="button"
+            class="w-full py-2.5 px-3 rounded-2xl bg-[#00e5ff] text-[#0d061c] text-xs qp-btn">
+            AUTO-UITSLAG BIJ VOLLE STEMMEN: AAN
+          </button>
+
+          <div class="rounded-2xl bg-[#0d061c]/85 border-2 border-[#ffe600]/60 p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="custom-prompts-input" class="text-xs uppercase tracking-wider text-[#ffe600] font-black">
+                Eigen 18+ / vriendengroep-prompts (1 per regel)
+              </label>
+              <span id="custom-prompts-count" class="text-[11px] font-mono text-[#00e5ff] font-bold">0 eigen</span>
+            </div>
+            <textarea id="custom-prompts-input" rows="3"
+              placeholder="Bijv. Wat is het slechtste excuus om te laat te komen in de groepsapp?&#10;Welke inside joke uit de groep mag nooit op tv komen?"
+              class="w-full bg-[#fff9e6] text-[#0d061c] font-semibold text-xs border-3 border-[#0d061c] rounded-xl px-3 py-2 placeholder-slate-500 focus:outline-none focus:ring-4 focus:ring-[#00e5ff]"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button id="save-custom-prompts-btn" type="button"
+                class="px-3 py-1.5 rounded-xl bg-[#ffe600] text-[#0d061c] border-2 border-[#0d061c] text-xs font-black">
+                Opslaan voor kamer
+              </button>
+              <button id="reset-seen-prompts-btn" type="button"
+                class="px-3 py-1.5 rounded-xl bg-white/15 text-purple-100 border border-white/25 text-xs font-bold hover:bg-white/25">
+                Reset gebruikte vragen
+              </button>
+            </div>
           </div>
-          <textarea id="custom-prompts-input" rows="3"
-            placeholder="Bijv. Wat is het slechtste excuus om te laat te komen in de groepsapp?&#10;Welke inside joke uit de groep mag nooit op tv komen?"
-            class="w-full bg-[#fff9e6] text-[#0d061c] font-semibold text-xs border-3 border-[#0d061c] rounded-xl px-3 py-2 placeholder-slate-500 focus:outline-none focus:ring-4 focus:ring-[#00e5ff]"></textarea>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <button id="save-custom-prompts-btn" type="button"
-              class="px-3 py-1.5 rounded-xl bg-[#ffe600] text-[#0d061c] border-2 border-[#0d061c] text-xs font-black">
-              Opslaan voor kamer
+        </div>
+
+        <div id="los-host-options" class="hidden space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <select id="los-turn-timer-select"
+              class="py-3 px-3 rounded-2xl border-3 border-[#0d061c] bg-[#fff9e6] text-[#0d061c] font-black text-sm focus:outline-none">
+              <option value="0">Geen beurttimer</option>
+              <option value="8" selected>Beurt: 8s</option>
+              <option value="12">Beurt: 12s</option>
+              <option value="15">Beurt: 15s</option>
+            </select>
+            <button id="switch-to-los-btn" type="button"
+              class="py-3 px-3 rounded-2xl bg-[#00e5ff] text-[#0d061c] text-xs qp-btn">
+              MODUS: LAST ONE STANDING
             </button>
-            <button id="reset-seen-prompts-btn" type="button"
-              class="px-3 py-1.5 rounded-xl bg-white/15 text-purple-100 border border-white/25 text-xs font-bold hover:bg-white/25">
-              Reset gebruikte vragen
-            </button>
+          </div>
+          <div class="rounded-2xl bg-[#0d061c]/85 border-2 border-[#00e5ff]/60 p-3.5 space-y-2">
+            <label for="custom-categories-input" class="text-xs uppercase tracking-wider text-[#00e5ff] font-black">
+              Eigen categorieën voor Last One Standing (1 per regel)
+            </label>
+            <textarea id="custom-categories-input" rows="2"
+              placeholder="Bijv. Automerken&#10;Biermerken&#10;Slechtste 18+ smoes"
+              class="w-full bg-[#fff9e6] text-[#0d061c] font-semibold text-xs border-3 border-[#0d061c] rounded-xl px-3 py-2 placeholder-slate-500 focus:outline-none focus:ring-4 focus:ring-[#00e5ff]"></textarea>
           </div>
         </div>
 
         <button id="start-game-btn" type="button"
           class="w-full py-4 rounded-2xl text-xl text-[#0d061c] bg-[#7cff3a] qp-btn">
-          START QUIPLASH 3!
+          START SPEL!
         </button>
       </div>
       <p id="waiting-host-msg" class="hidden text-center text-sm text-[#ffe600] font-bold animate-pulse">
@@ -628,6 +671,65 @@
         class="hidden w-full py-4 rounded-2xl text-xl text-[#0d061c] bg-[#7cff3a] qp-btn">
         VOLGENDE RONDE
       </button>
+    </section>
+
+    <!-- 9. LAST ONE STANDING -->
+    <section id="screen-los" class="hidden space-y-5 relative z-10">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-sm font-black">
+        <span class="px-3 py-1 rounded-full bg-[#7cff3a] text-[#0d061c] border-2 border-[#0d061c]">LAST ONE STANDING</span>
+        <span id="los-alive-count" class="text-[#ffe600]">0 in leven</span>
+      </div>
+
+      <div class="qp-prompt-banner p-4 sm:p-5 rounded-3xl text-center space-y-1">
+        <p class="text-[11px] uppercase tracking-widest font-black">Categorie</p>
+        <p id="los-category-label" class="font-display text-3xl sm:text-4xl leading-tight"></p>
+      </div>
+
+      <div class="rounded-3xl bg-[#0d061c]/85 border-3 border-[#00e5ff] p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div id="los-active-avatar"></div>
+          <div>
+            <p class="text-xs uppercase font-black text-[#00e5ff]">Aan de beurt</p>
+            <p id="los-active-name" class="font-display text-2xl text-[#ffe600]">---</p>
+            <p id="los-status-msg" class="text-xs font-bold text-purple-100/85">Wachten op antwoord...</p>
+          </div>
+        </div>
+        <div class="text-center px-4 py-2 rounded-2xl bg-[#ff2a85] border-2 border-[#0d061c]">
+          <p class="text-[10px] uppercase font-black text-white">Klok</p>
+          <p id="los-turn-clock" class="font-mono font-black text-2xl text-[#ffe600]">--</p>
+        </div>
+      </div>
+
+      <div id="los-input-area" class="flex gap-2">
+        <input id="los-answer-input" type="text" maxlength="50" placeholder="Noem iets uit deze categorie..."
+          class="flex-1 bg-[#fff9e6] text-[#0d061c] font-bold border-4 border-[#0d061c] rounded-2xl px-4 py-3 placeholder-slate-500 focus:outline-none focus:ring-4 focus:ring-[#7cff3a]" />
+        <button id="los-submit-btn" type="button"
+          class="px-6 py-3 rounded-2xl bg-[#7cff3a] text-[#0d061c] text-lg qp-btn">
+          ZEGGEN
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <p class="text-xs uppercase tracking-wider text-[#00e5ff] font-black">Al genoemd (dubbel = AF)</p>
+        <div id="los-used-words" class="flex flex-wrap gap-1.5 min-h-[34px]"></div>
+      </div>
+
+      <div class="space-y-2">
+        <p class="text-xs uppercase tracking-wider text-[#ffe600] font-black">Spelers</p>
+        <div id="los-players-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+      </div>
+
+      <div id="los-host-bar" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+        <button id="los-host-pass-btn" type="button" class="py-3 rounded-2xl bg-[#00e5ff] text-[#0d061c] text-sm qp-btn">
+          ✓ Goed (Volgende)
+        </button>
+        <button id="los-host-elim-btn" type="button" class="py-3 rounded-2xl bg-[#ff2a85] text-white text-sm qp-btn">
+          ✕ Af (Fout / Te laat)
+        </button>
+        <button id="los-host-next-cat-btn" type="button" class="py-3 rounded-2xl bg-[#ffe600] text-[#0d061c] text-sm qp-btn">
+          ↻ Nieuwe Ronde
+        </button>
+      </div>
     </section>
   </div>
 
@@ -823,6 +925,28 @@
       "De slechtste slotzin voor een reünie over tien jaar."
     ];
 
+    const LOS_CATEGORIES_NORMAL = [
+      "Automerken",
+      "Biermerken",
+      "Nederlandse voetbalclubs",
+      "Snacks uit de frituur",
+      "Dingen die je in een tent vindt",
+      "Landen in Europa",
+      "Kledingstukken",
+      "Supermarkten in Nederland",
+      "Beroepen",
+      "Muziekartiesten"
+    ];
+
+    const LOS_CATEGORIES_SPICY = [
+      "Slechtste 18+ smoesjes",
+      "Dingen die je nooit in bed wilt horen",
+      "Rode vlaggen op een date",
+      "18+ bijnamen voor een ex",
+      "Dingen die je na 5 bier doet",
+      "Gênante plekken om in slaap te vallen"
+    ];
+
     const SAFETY_QUIPS = [
       "Mijn advocaat adviseert me hier niet op te antwoorden.",
       "Twee frikandellen speciaal en een dikke knuffel.",
@@ -868,6 +992,7 @@
     const uid = "p_" + Math.random().toString(36).slice(2, 10);
 
     const state = {
+      selectedGameMode: "whiplash",
       selectedAvatar: AVATARS[0].id,
       roomCode: null,
       myName: "",
@@ -878,6 +1003,7 @@
       currentRoom: null,
       spicyMode: true,
       timerInterval: null,
+      losInterval: null,
       cutsceneTimer: null,
       localSceneIdx: 0,
       lastRenderedPhaseKey: "",
@@ -890,7 +1016,7 @@
 
     const ALL_SCREENS = [
       "screen-home", "screen-lobby", "screen-cutscene", "screen-write",
-      "screen-vote", "screen-reveal", "screen-lash-vote", "screen-scores"
+      "screen-vote", "screen-reveal", "screen-lash-vote", "screen-scores", "screen-los"
     ];
 
     function showScreen(id) {
@@ -899,58 +1025,63 @@
       document.body.classList.toggle("is-home", id === "screen-home");
     }
 
-    function parseCustomPrompts(rawText) {
+    function syncGameModeUI(mode) {
+      state.selectedGameMode = mode === "los" ? "los" : "whiplash";
+      document.querySelectorAll(".game-mode-card").forEach(btn => {
+        const active = btn.dataset.gameMode === state.selectedGameMode;
+        btn.classList.toggle("border-[#ffe600]", active && state.selectedGameMode === "whiplash");
+        btn.classList.toggle("border-[#00e5ff]", active && state.selectedGameMode === "los");
+        btn.classList.toggle("border-white/25", !active);
+        btn.classList.toggle("bg-[#0d061c]/90", active);
+        btn.classList.toggle("bg-[#0d061c]/70", !active);
+      });
+      if (state.selectedGameMode === "los") {
+        $("main-title").textContent = "LAST ONE STANDING";
+        $("main-subtitle").textContent = "Categorie, beurten, dubbele-check & afvallen tot de winnaar.";
+        $("top-mode-label").textContent = "LAST ONE STANDING · MAX 12";
+      } else {
+        $("main-title").textContent = "WHIPLASH 3";
+        $("main-subtitle").textContent = "Twee tickets naar Chucklesville — Safety Quips, Thriplash & Last Lash.";
+        $("top-mode-label").textContent = "18+ QUIPLASH 3 · MAX 12";
+      }
+    }
+
+    function parseLines(rawText, limit = 120) {
       return String(rawText || "")
         .split(/\r?\n/)
         .map(line => line.trim())
         .filter(Boolean)
-        .slice(0, 120);
+        .slice(0, limit);
     }
 
     function loadSavedCustomPromptsText() {
-      try {
-        return localStorage.getItem(SAVED_CUSTOM_KEY) || "";
-      } catch (_) {
-        return "";
-      }
+      try { return localStorage.getItem(SAVED_CUSTOM_KEY) || ""; } catch (_) { return ""; }
     }
-
     function saveCustomPromptsText(text) {
-      try {
-        localStorage.setItem(SAVED_CUSTOM_KEY, text);
-      } catch (_) {}
+      try { localStorage.setItem(SAVED_CUSTOM_KEY, text); } catch (_) {}
     }
-
     function getSeenPrompts() {
       try {
         const arr = JSON.parse(localStorage.getItem(SEEN_PROMPTS_KEY) || "[]");
         return new Set(Array.isArray(arr) ? arr : []);
-      } catch (_) {
-        return new Set();
-      }
+      } catch (_) { return new Set(); }
     }
-
     function markPromptsSeen(prompts) {
       try {
         const seen = getSeenPrompts();
         prompts.forEach(p => seen.add(p));
-        const trimmed = [...seen].slice(-300);
-        localStorage.setItem(SEEN_PROMPTS_KEY, JSON.stringify(trimmed));
+        localStorage.setItem(SEEN_PROMPTS_KEY, JSON.stringify([...seen].slice(-300)));
       } catch (_) {}
     }
-
     function clearSeenPrompts() {
-      try {
-        localStorage.removeItem(SEEN_PROMPTS_KEY);
-      } catch (_) {}
+      try { localStorage.removeItem(SEEN_PROMPTS_KEY); } catch (_) {}
     }
 
     function pickFreshPool(candidates, countNeeded) {
       const seen = getSeenPrompts();
       const unseen = shuffle(candidates.filter(p => !seen.has(p)));
       const alreadySeen = shuffle(candidates.filter(p => seen.has(p)));
-      const combined = [...unseen, ...alreadySeen];
-      const chosen = combined.slice(0, Math.max(countNeeded, Math.min(combined.length, 12)));
+      const chosen = [...unseen, ...alreadySeen].slice(0, Math.max(countNeeded, Math.min(candidates.length, 12)));
       markPromptsSeen(chosen);
       return chosen;
     }
@@ -1020,6 +1151,7 @@
 
     function clearRoomSession() {
       clearInterval(state.timerInterval);
+      clearInterval(state.losInterval);
       clearInterval(state.cutsceneTimer);
       if (state.roomRef) state.roomRef.off();
       state.roomCode = null;
@@ -1083,11 +1215,17 @@
     }
     initAvatarPicker();
 
-    // Laad opgeslagen eigen prompts in het invoerveld
+    document.querySelectorAll(".game-mode-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        SFX.click();
+        syncGameModeUI(btn.dataset.gameMode);
+      });
+    });
+
     const initialSavedText = loadSavedCustomPromptsText();
     if (initialSavedText) {
       $("custom-prompts-input").value = initialSavedText;
-      updateCustomPromptsCounter(parseCustomPrompts(initialSavedText));
+      updateCustomPromptsCounter(parseLines(initialSavedText));
     }
 
     function renderCutscene(roundNum, sceneIdx) {
@@ -1184,6 +1322,72 @@
         lashScored: false,
         deadline: null
       });
+    }
+
+    function pickLOSCategory(room) {
+      const customCats = parseLines($("custom-categories-input")?.value || "");
+      const base = room.spicy
+        ? [...customCats, ...LOS_CATEGORIES_SPICY, ...LOS_CATEGORIES_NORMAL]
+        : [...customCats, ...LOS_CATEGORIES_NORMAL];
+      return base[Math.floor(Math.random() * base.length)] || "Automerken";
+    }
+
+    function startLOSRound(room) {
+      const pIds = shuffle(Object.keys(room.players || {}));
+      const turnSec = Number(room.losTurnSec ?? 8);
+      const updates = {
+        phase: "los",
+        gameMode: "los",
+        losCategory: pickLOSCategory(room),
+        losTurnOrder: pIds,
+        losTurnIdx: 0,
+        losUsed: {},
+        losLastEvent: "Nieuwe ronde gestart!",
+        losDeadline: turnSec > 0 ? Date.now() + turnSec * 1000 : null
+      };
+      pIds.forEach(pid => {
+        updates[`players/${pid}/alive`] = true;
+      });
+      state.roomRef.update(updates);
+    }
+
+    function nextAliveTurnIdx(order, players, startIdx) {
+      if (!order.length) return 0;
+      for (let step = 1; step <= order.length; step++) {
+        const idx = (startIdx + step) % order.length;
+        if (players[order[idx]]?.alive !== false) return idx;
+      }
+      return startIdx;
+    }
+
+    async function eliminateLOSPlayer(targetPid, reason) {
+      const room = state.currentRoom;
+      if (!room || !state.isHost) return;
+      SFX.jinx();
+      const order = room.losTurnOrder || Object.keys(room.players || {});
+      const players = { ...(room.players || {}) };
+      players[targetPid] = { ...(players[targetPid] || {}), alive: false };
+      const aliveIds = order.filter(pid => players[pid]?.alive !== false);
+
+      const updates = {
+        [`players/${targetPid}/alive`]: false,
+        losLastEvent: `${players[targetPid]?.name || "Speler"} is AF (${reason})!`
+      };
+
+      if (aliveIds.length === 1) {
+        const winnerId = aliveIds[0];
+        updates[`players/${winnerId}/score`] = (players[winnerId]?.score || 0) + 1000;
+        updates.losLastEvent = `🏆 ${players[winnerId]?.name || "Winnaar"} is LAST ONE STANDING (+1000 PT)!`;
+        updates.losDeadline = null;
+        launchConfetti(80);
+      } else {
+        const curIdx = order.indexOf(targetPid);
+        const nextIdx = nextAliveTurnIdx(order, players, curIdx >= 0 ? curIdx : 0);
+        const turnSec = Number(room.losTurnSec ?? 8);
+        updates.losTurnIdx = nextIdx;
+        updates.losDeadline = turnSec > 0 ? Date.now() + turnSec * 1000 : null;
+      }
+      await state.roomRef.update(updates);
     }
 
     async function triggerRevealMatch() {
@@ -1320,20 +1524,21 @@
       state.roomRef = db.ref("rooms/" + state.roomCode);
       setMyBadge(name, state.selectedAvatar, isTV);
 
-      const rawCustom = $("custom-prompts-input").value;
-      const customPrompts = parseCustomPrompts(rawCustom);
+      const customPrompts = parseLines($("custom-prompts-input").value);
       updateCustomPromptsCounter(customPrompts);
 
-      const initialPlayers = isTV ? {} : { [uid]: { name, avatar: state.selectedAvatar, score: 0 } };
+      const initialPlayers = isTV ? {} : { [uid]: { name, avatar: state.selectedAvatar, score: 0, alive: true } };
       try {
         await state.roomRef.set({
           code: state.roomCode,
           hostId: uid,
+          gameMode: state.selectedGameMode,
           phase: "lobby",
           round: 1,
           spicy: true,
           autoReveal: true,
           timerSec: 60,
+          losTurnSec: parseInt($("los-turn-timer-select").value, 10) || 8,
           deadline: null,
           matchIdx: 0,
           customPrompts,
@@ -1373,7 +1578,7 @@
         state.roomCode = code;
         state.roomRef = db.ref("rooms/" + code);
         setMyBadge(name, state.selectedAvatar, false);
-        await state.roomRef.child("players/" + uid).set({ name, avatar: state.selectedAvatar, score: 0 });
+        await state.roomRef.child("players/" + uid).set({ name, avatar: state.selectedAvatar, score: 0, alive: true });
         listenRoom();
       } catch (e) {
         showError("Firebase-fout bij joinen.");
@@ -1403,11 +1608,18 @@
       if (state.roomRef && state.isHost) state.roomRef.update({ autoReveal: state.autoReveal });
     });
 
+    $("switch-to-los-btn").addEventListener("click", () => {
+      if (!state.isHost || !state.roomRef) return;
+      SFX.click();
+      const nextMode = state.currentRoom?.gameMode === "los" ? "whiplash" : "los";
+      state.roomRef.update({ gameMode: nextMode });
+    });
+
     $("save-custom-prompts-btn").addEventListener("click", async () => {
       if (!state.isHost || !state.roomRef) return;
       SFX.lock();
       const rawText = $("custom-prompts-input").value;
-      const prompts = parseCustomPrompts(rawText);
+      const prompts = parseLines(rawText);
       saveCustomPromptsText(rawText);
       updateCustomPromptsCounter(prompts);
       await state.roomRef.update({ customPrompts: prompts });
@@ -1431,14 +1643,92 @@
       SFX.lock();
       state.usedSafetyIndices.clear();
       const timerSec = parseInt($("timer-select").value, 10);
+      const losTurnSec = parseInt($("los-turn-timer-select").value, 10);
       const rawText = $("custom-prompts-input").value;
-      const customPrompts = parseCustomPrompts(rawText);
+      const customPrompts = parseLines(rawText);
       saveCustomPromptsText(rawText);
       updateCustomPromptsCounter(customPrompts);
-      state.roomRef.update({ timerSec, customPrompts });
-      prepareRoundWithCutscene(1, state.currentRoom.players, state.currentRoom.spicy, customPrompts);
+
+      if (state.currentRoom.gameMode === "los") {
+        state.roomRef.update({ timerSec, losTurnSec, customPrompts }).then(() => {
+          startLOSRound({ ...state.currentRoom, losTurnSec, customPrompts });
+        });
+      } else {
+        state.roomRef.update({ timerSec, losTurnSec, customPrompts });
+        prepareRoundWithCutscene(1, state.currentRoom.players, state.currentRoom.spicy, customPrompts);
+      }
     });
 
+    // LAST ONE STANDING acties
+    $("los-submit-btn").addEventListener("click", async () => {
+      const room = state.currentRoom;
+      if (!room || room.phase !== "los" || state.isTVHost) return;
+      const order = room.losTurnOrder || [];
+      const activePid = order[room.losTurnIdx || 0];
+      if (activePid !== uid) return;
+
+      const raw = $("los-answer-input").value.trim();
+      const norm = normalizeAnswer(raw);
+      if (!norm) return;
+
+      const used = room.losUsed || {};
+      const alreadyUsed = Object.values(used).some(u => normalizeAnswer(u.word) === norm);
+      if (alreadyUsed) {
+        SFX.jinx();
+        if (state.isHost) {
+          await eliminateLOSPlayer(uid, `dubbel woord "${raw}"`);
+        } else {
+          $("los-status-msg").textContent = `"${raw}" is al genoemd! Wacht op de host.`;
+        }
+        return;
+      }
+
+      SFX.lock();
+      $("los-answer-input").value = "";
+      const key = "w_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      const nextIdx = nextAliveTurnIdx(order, room.players || {}, room.losTurnIdx || 0);
+      const turnSec = Number(room.losTurnSec ?? 8);
+
+      await state.roomRef.update({
+        [`losUsed/${key}`]: { word: raw, by: uid, byName: room.players?.[uid]?.name || state.myName },
+        losTurnIdx: nextIdx,
+        losLastEvent: `${room.players?.[uid]?.name || state.myName}: "${raw}"`,
+        losDeadline: turnSec > 0 ? Date.now() + turnSec * 1000 : null
+      });
+    });
+
+    $("los-answer-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") $("los-submit-btn").click();
+    });
+
+    $("los-host-pass-btn").addEventListener("click", () => {
+      const room = state.currentRoom;
+      if (!state.isHost || !room) return;
+      SFX.click();
+      const order = room.losTurnOrder || [];
+      const nextIdx = nextAliveTurnIdx(order, room.players || {}, room.losTurnIdx || 0);
+      const turnSec = Number(room.losTurnSec ?? 8);
+      state.roomRef.update({
+        losTurnIdx: nextIdx,
+        losDeadline: turnSec > 0 ? Date.now() + turnSec * 1000 : null
+      });
+    });
+
+    $("los-host-elim-btn").addEventListener("click", () => {
+      const room = state.currentRoom;
+      if (!state.isHost || !room) return;
+      const order = room.losTurnOrder || [];
+      const activePid = order[room.losTurnIdx || 0];
+      if (activePid) eliminateLOSPlayer(activePid, "afgekeurd");
+    });
+
+    $("los-host-next-cat-btn").addEventListener("click", () => {
+      if (!state.isHost || !state.currentRoom) return;
+      SFX.lock();
+      startLOSRound(state.currentRoom);
+    });
+
+    // WHIPLASH 3 acties
     $("safety-all-btn").addEventListener("click", () => {
       SFX.click();
       document.querySelectorAll("[data-safety-card]").forEach((card, idx) => {
@@ -1544,19 +1834,29 @@
       } else {
         const reset = {};
         Object.entries(state.currentRoom.players || {}).forEach(([id, p]) => {
-          reset[id] = { name: p.name, avatar: p.avatar || "blob", score: 0 };
+          reset[id] = { name: p.name, avatar: p.avatar || "blob", score: 0, alive: true };
         });
         state.roomRef.update({ players: reset, round: 1, phase: "lobby" });
       }
     });
 
     function renderRoom(data) {
+      clearInterval(state.losInterval);
       const playersArr = Object.entries(data.players || {});
+      const isLOSMode = data.gameMode === "los";
 
       if (data.phase === "lobby") {
         clearInterval(state.cutsceneTimer);
         $("lobby-code").textContent = data.code;
         $("lobby-count").textContent = playersArr.length;
+        $("lobby-mode-badge").textContent = isLOSMode ? "LAST ONE STANDING" : "WHIPLASH 3";
+        $("lobby-rules-desc").textContent = isLOSMode
+          ? "Om de beurt een woord uit de categorie. Dubbel of te laat = AF!"
+          : "2 t/m 12 spelers · Ronde 1 → Ronde 2 (2x) → Thriplash (3x) → Last Lash.";
+        $("whiplash-host-options").classList.toggle("hidden", isLOSMode);
+        $("los-host-options").classList.toggle("hidden", !isLOSMode);
+        $("switch-to-los-btn").textContent = isLOSMode ? "MODUS: LAST ONE STANDING" : "MODUS: WHIPLASH 3";
+
         $("lobby-players").innerHTML = playersArr.map(([pid, p]) => `
           <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-[#0d061c]/85 border-2 border-[#ffe600]/40">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -1577,6 +1877,63 @@
           $("custom-prompts-input").value = roomCustom.join("\n");
         }
         showScreen("screen-lobby");
+        return;
+      }
+
+      if (data.phase === "los") {
+        const order = data.losTurnOrder || Object.keys(data.players || {});
+        const activePid = order[data.losTurnIdx || 0];
+        const activePlayer = data.players?.[activePid] || { name: "---", avatar: "blob" };
+        const aliveList = playersArr.filter(([, p]) => p.alive !== false);
+
+        $("los-category-label").textContent = data.losCategory || "Categorie";
+        $("los-alive-count").textContent = `${aliveList.length}/${playersArr.length} in leven`;
+        $("los-active-avatar").innerHTML = renderAvatarSVG(activePlayer.avatar || "blob", 60, "avatar-win");
+        $("los-active-name").textContent = activePlayer.name;
+        $("los-status-msg").textContent = data.losLastEvent || "Wachten op antwoord...";
+
+        const isMyTurn = !state.isTVHost && activePid === uid && data.players?.[uid]?.alive !== false;
+        $("los-input-area").classList.toggle("hidden", !isMyTurn);
+        $("los-host-bar").classList.toggle("hidden", !state.isHost);
+
+        const usedArr = Object.values(data.losUsed || {});
+        $("los-used-words").innerHTML = usedArr.length
+          ? usedArr.map(u => `<span class="px-2.5 py-1 rounded-full bg-[#fff9e6] text-[#0d061c] border-2 border-[#0d061c] text-xs font-black">${escapeHtml(u.word)}</span>`).join("")
+          : `<span class="text-xs text-purple-200/60 font-bold">Nog niets genoemd...</span>`;
+
+        $("los-players-grid").innerHTML = playersArr.map(([pid, p]) => {
+          const isAlive = p.alive !== false;
+          const isTurn = pid === activePid && isAlive;
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border-2 ${isTurn ? "bg-[#ffe600]/20 border-[#ffe600]" : isAlive ? "bg-[#0d061c]/80 border-[#00e5ff]/40" : "bg-black/50 border-white/15 opacity-50"}">
+              <div class="flex items-center gap-2 min-w-0">
+                ${renderAvatarSVG(p.avatar || "blob", 38, isTurn ? "avatar-win" : "")}
+                <div class="min-w-0">
+                  <p class="font-extrabold text-xs text-white truncate">${escapeHtml(p.name)}</p>
+                  <p class="text-[10px] font-black ${isAlive ? "text-[#7cff3a]" : "text-[#ff2a85]"}">${isAlive ? (isTurn ? "BEURT" : "IN LEVEN") : "AF"}</p>
+                </div>
+              </div>
+              <span class="text-xs font-mono font-black text-[#ffe600]">${p.score || 0}</span>
+            </div>
+          `;
+        }).join("");
+
+        const tickClock = () => {
+          if (!data.losDeadline) {
+            $("los-turn-clock").textContent = "∞";
+            return;
+          }
+          const left = Math.max(0, Math.ceil((data.losDeadline - Date.now()) / 1000));
+          $("los-turn-clock").textContent = `${left}s`;
+          if (left <= 0 && state.isHost && aliveList.length > 1 && activePid) {
+            clearInterval(state.losInterval);
+            eliminateLOSPlayer(activePid, "tijd op");
+          }
+        };
+        tickClock();
+        state.losInterval = setInterval(tickClock, 350);
+
+        showScreen("screen-los");
         return;
       }
 
