@@ -354,7 +354,7 @@
       <div class="space-y-2.5">
         <div class="flex items-center justify-between">
           <label class="text-xs uppercase tracking-wider text-[#ffe600] font-black">Kies je poppetje (12)</label>
-          <span id="selected-avatar-name" class="text-xs font-black text-[#00e5ff]">Neon Blob</span>
+          <span id="selected-avatar-name" class="text-xs font-black text-[#00e5ff]">Blauwe Grijns</span>
         </div>
         <div id="avatar-picker" class="grid grid-cols-4 sm:grid-cols-6 gap-2"></div>
       </div>
@@ -792,18 +792,18 @@
     })();
 
     const AVATARS = [
-      { id: "blob",    name: "Neon Blob", color: "#ff2a85", eye: "wide",    mouth: "grin",  hat: "none" },
-      { id: "cyclops", name: "Kijker",    color: "#00e5ff", eye: "cyclops", mouth: "smirk", hat: "antenna" },
-      { id: "crowny",  name: "Kroontje",  color: "#ffe600", eye: "cool",    mouth: "grin",  hat: "crown" },
-      { id: "lime",    name: "Zuurtje",   color: "#7cff3a", eye: "derp",    mouth: "o",     hat: "sprout" },
-      { id: "grape",   name: "Druifje",   color: "#a855f7", eye: "sleepy",  mouth: "smirk", hat: "horns" },
-      { id: "flame",   name: "Vlammetje", color: "#ff6b00", eye: "wide",    mouth: "o",     hat: "none" },
-      { id: "mint",    name: "Frisje",    color: "#2dd4bf", eye: "cool",    mouth: "grin",  hat: "antenna" },
-      { id: "cherry",  name: "Kersje",    color: "#fb7185", eye: "derp",    mouth: "smirk", hat: "crown" },
-      { id: "ice",     name: "Wolkje",    color: "#38bdf8", eye: "sleepy",  mouth: "grin",  hat: "halo" },
-      { id: "bolt",    name: "Bliksem",   color: "#facc15", eye: "wide",    mouth: "smirk", hat: "bolt" },
-      { id: "shadow",  name: "Schaduw",   color: "#6366f1", eye: "cool",    mouth: "o",     hat: "horns" },
-      { id: "rose",    name: "Roosje",    color: "#f43f5e", eye: "sleepy",  mouth: "grin",  hat: "sprout" }
+      { id: "cyan_grin",    name: "Blauwe Grijns" },
+      { id: "coral_happy",  name: "Koraal Blij" },
+      { id: "lime_grump",   name: "Groene Chagrijn" },
+      { id: "purple_smirk", name: "Paarse Sluw" },
+      { id: "orange_goofy", name: "Oranje Gekkie" },
+      { id: "yellow_tuft",  name: "Gele Kuif" },
+      { id: "blue_laugh",   name: "Blauwe Lach" },
+      { id: "teal_derp",    name: "Teal Scheel" },
+      { id: "pink_wild",    name: "Roze Wild" },
+      { id: "mint_suspect", name: "Mint Verdacht" },
+      { id: "gold_cheeky",  name: "Gouden Brutaal" },
+      { id: "indigo_derp",  name: "Indigo Flop" }
     ];
 
     function escapeHtml(str) {
@@ -815,28 +815,92 @@
     }
 
     function renderAvatarSVG(avatarId, size = 56, stateClass = "avatar-float", showCrown = false) {
-      const av = AVATARS.find(a => a.id === avatarId) || AVATARS[0];
-      const hats = {
-        crown:   `<path d="M18 22 L24 9 L32 18 L40 7 L46 22 Z" fill="#ffe600" stroke="#0d061c" stroke-width="3" stroke-linejoin="round"/>`,
-        horns:   `<path d="M17 24 Q10 10 20 8 Q23 16 25 22 Z M47 24 Q54 10 44 8 Q41 16 39 22 Z" fill="#ffe600" stroke="#0d061c" stroke-width="2.5"/>`,
-        sprout:  `<path d="M32 20 L32 10 M32 12 Q22 5 20 13 Q27 16 32 12 M32 12 Q42 5 44 13 Q37 16 32 12" fill="#7cff3a" stroke="#0d061c" stroke-width="2.5" stroke-linecap="round"/>`,
-        antenna: `<line x1="32" y1="20" x2="32" y2="8" stroke="#0d061c" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="7" r="5" fill="#ffe600" stroke="#0d061c" stroke-width="2.5"/>`,
-        halo:    `<ellipse cx="32" cy="11" rx="13" ry="4" fill="none" stroke="#ffe600" stroke-width="3.5"/>`,
-        bolt:    `<path d="M35 4 L25 15 L31 15 L29 22 L40 11 L33 11 Z" fill="#ff2a85" stroke="#0d061c" stroke-width="2" stroke-linejoin="round"/>`,
-        none:    ""
+      const shapes = {
+        cyan_grin: `
+          <polygon points="10,20 30,6 54,14 58,40 36,58 14,48" fill="#00e5ff" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M18 24 Q25 14 31 23 M35 21 Q41 12 46 21" fill="none" stroke="#0d061c" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M18 32 Q32 52 46 31 Q32 41 18 32 Z" fill="#0d061c"/>
+          <path d="M23 36 Q32 47 41 35 Q32 40 23 36 Z" fill="#fff"/>
+        `,
+        coral_happy: `
+          <polygon points="12,18 30,6 52,12 50,52 30,58 16,52" fill="#ff6b6b" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
+          <circle cx="24" cy="21" r="6" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="24" cy="21" r="2.5" fill="#0d061c"/>
+          <circle cx="38" cy="20" r="6" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="38" cy="20" r="2.5" fill="#0d061c"/>
+          <path d="M20 30 Q32 50 44 29 Z" fill="#0d061c"/>
+          <rect x="26" y="30" width="5" height="6" fill="#fff" rx="1"/>
+          <rect x="33" y="30" width="5" height="6" fill="#fff" rx="1"/>
+        `,
+        lime_grump: `
+          <polygon points="6,24 22,12 46,12 58,28 50,50 22,52 8,42" fill="#7cff3a" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M18 21 L29 25 L20 26 Z M44 19 L33 25 L44 25 Z" fill="#fff" stroke="#0d061c" stroke-width="2"/>
+          <path d="M16 40 Q32 28 48 42" fill="none" stroke="#0d061c" stroke-width="3.5" stroke-linecap="round"/>
+        `,
+        purple_smirk: `
+          <polygon points="10,12 54,16 50,52 10,50" fill="#8b2fc9" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M18 20 L29 24 M45 21 L34 25" stroke="#0d061c" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M18 28 Q24 33 29 28 M34 29 Q40 34 45 29" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+          <path d="M18 39 Q28 49 44 37" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M18 39 Q28 49 44 37" fill="none" stroke="#0d061c" stroke-width="2" stroke-linecap="round"/>
+        `,
+        orange_goofy: `
+          <polygon points="32,6 56,24 48,52 18,54 8,28" fill="#ff8c24" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
+          <circle cx="25" cy="27" r="6" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="27" cy="26" r="2.5" fill="#0d061c"/>
+          <circle cx="38" cy="24" r="5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="38" cy="25" r="2" fill="#0d061c"/>
+          <path d="M18 37 Q34 48 47 32" fill="none" stroke="#0d061c" stroke-width="3.5" stroke-linecap="round"/>
+          <rect x="36" y="38" width="5" height="6" fill="#fff" stroke="#0d061c" stroke-width="1.5" rx="1"/>
+        `,
+        yellow_tuft: `
+          <polygon points="18,16 26,8 38,14 40,6 46,20 52,24 46,52 16,52 12,30" fill="#ffe600" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M20 27 Q26 19 31 27 M34 26 Q40 18 45 26" fill="none" stroke="#0d061c" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M20 35 Q33 52 46 33 Q33 41 20 35 Z" fill="#0d061c"/>
+          <path d="M25 39 Q33 47 41 38 Z" fill="#fff"/>
+        `,
+        blue_laugh: `
+          <polygon points="24,8 42,10 52,28 46,50 22,56 10,36" fill="#3b82f6" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
+          <circle cx="25" cy="21" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="26" cy="21" r="2.2" fill="#0d061c"/>
+          <circle cx="37" cy="20" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="36" cy="21" r="2.2" fill="#0d061c"/>
+          <path d="M18 30 Q33 54 46 27 Q33 41 18 30 Z" fill="#0d061c"/>
+          <path d="M23 34 Q33 47 41 32 Q33 40 23 34 Z" fill="#fff"/>
+        `,
+        teal_derp: `
+          <polygon points="32,6 56,30 32,56 8,32" fill="#14b8a6" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
+          <circle cx="25" cy="24" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="27" cy="22" r="2.2" fill="#0d061c"/>
+          <circle cx="39" cy="22" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="37" cy="24" r="2.2" fill="#0d061c"/>
+          <path d="M22 36 Q30 30 38 36 Q42 44 30 46 Q20 44 22 36 Z" fill="#0d061c"/>
+          <path d="M26 39 Q32 35 35 41 Q30 44 26 39 Z" fill="#5eead4"/>
+        `,
+        pink_wild: `
+          <polygon points="18,12 44,10 56,50 10,48" fill="#f472b6" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
+          <circle cx="26" cy="22" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="26" cy="23" r="2.2" fill="#0d061c"/>
+          <circle cx="39" cy="22" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="39" cy="23" r="2.2" fill="#0d061c"/>
+          <path d="M16 32 Q33 50 48 31 Q46 46 32 46 Q18 46 16 32 Z" fill="#0d061c"/>
+          <path d="M21 35 Q33 44 43 34 L41 39 Q32 44 23 39 Z" fill="#fff"/>
+        `,
+        mint_suspect: `
+          <polygon points="14,10 54,18 46,52 16,52 8,34" fill="#34d399" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M18 22 Q24 19 30 22 M34 25 L44 25" stroke="#0d061c" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="24" cy="26" r="4.5" fill="#fff" stroke="#0d061c" stroke-width="2"/><circle cx="23" cy="26" r="2" fill="#0d061c"/>
+          <circle cx="39" cy="27" r="3.5" fill="#fff" stroke="#0d061c" stroke-width="2"/><circle cx="38" cy="27" r="1.5" fill="#0d061c"/>
+          <path d="M18 39 Q26 44 34 39 Q40 43 44 38" fill="none" stroke="#0d061c" stroke-width="3" stroke-linecap="round"/>
+        `,
+        gold_cheeky: `
+          <polygon points="28,8 50,18 54,44 32,56 10,44 12,20" fill="#f59e0b" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M18 23 Q24 18 30 23 M36 23 Q42 18 48 23" fill="none" stroke="#0d061c" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="24" cy="26" r="3.2" fill="#0d061c"/>
+          <circle cx="42" cy="26" r="3.2" fill="#0d061c"/>
+          <path d="M22 36 Q33 49 45 34 Q35 40 22 36 Z" fill="#0d061c"/>
+          <path d="M27 38 Q34 43 40 37 Z" fill="#fff"/>
+        `,
+        indigo_derp: `
+          <polygon points="18,12 46,12 56,52 8,52" fill="#6366f1" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
+          <circle cx="25" cy="24" r="6" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="26" cy="25" r="2.2" fill="#0d061c"/>
+          <circle cx="38" cy="25" r="4.8" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="37" cy="24" r="2" fill="#0d061c"/>
+          <path d="M18 33 Q32 52 46 33 Z" fill="#0d061c"/>
+          <rect x="26" y="34" width="5" height="6" fill="#fff" rx="1"/>
+          <rect x="33" y="34" width="5" height="6" fill="#fff" rx="1"/>
+        `
       };
-      const eyes = {
-        cyclops: `<circle cx="32" cy="34" r="9" fill="#fff" stroke="#0d061c" stroke-width="3"/><circle cx="34" cy="34" r="4" fill="#0d061c"/>`,
-        cool:    `<rect x="16" y="29" width="13" height="8" rx="2" fill="#0d061c"/><rect x="35" y="29" width="13" height="8" rx="2" fill="#0d061c"/><line x1="29" y1="32" x2="35" y2="32" stroke="#0d061c" stroke-width="3"/>`,
-        derp:    `<circle cx="24" cy="33" r="6" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="23" cy="32" r="2.5" fill="#0d061c"/><circle cx="40" cy="34" r="5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="42" cy="36" r="2" fill="#0d061c"/>`,
-        sleepy:  `<path d="M18 34 Q24 29 30 34 M34 34 Q40 29 46 34" fill="none" stroke="#0d061c" stroke-width="3.5" stroke-linecap="round"/>`,
-        wide:    `<circle cx="24" cy="33" r="6.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="25" cy="33" r="3" fill="#0d061c"/><circle cx="40" cy="33" r="6.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="41" cy="33" r="3" fill="#0d061c"/>`
-      };
-      const mouths = {
-        o:     `<ellipse cx="32" cy="48" rx="6" ry="7" fill="#0d061c"/>`,
-        smirk: `<path d="M23 48 Q33 53 43 45" fill="none" stroke="#0d061c" stroke-width="3.5" stroke-linecap="round"/>`,
-        grin:  `<path d="M21 45 Q32 57 43 45 Z" fill="#0d061c"/>`
-      };
+
       const winCrown = showCrown
         ? `<path d="M16 14 L22 2 L32 11 L42 2 L48 14 Z" fill="#ffe600" stroke="#0d061c" stroke-width="3" stroke-linejoin="round"/>`
         : "";
@@ -844,11 +908,7 @@
       return `
         <svg width="${size}" height="${size}" viewBox="0 0 64 64" class="${stateClass} shrink-0 select-none">
           ${winCrown}
-          ${hats[av.hat] || ""}
-          <path d="M14 54 C10 38, 15 20, 32 20 C49 20, 54 38, 50 54 C48 59, 16 59, 14 54 Z"
-            fill="${av.color}" stroke="#0d061c" stroke-width="3.5" stroke-linejoin="round"/>
-          ${eyes[av.eye] || eyes.wide}
-          ${mouths[av.mouth] || mouths.grin}
+          ${shapes[avatarId] || shapes.cyan_grin}
         </svg>
       `;
     }
@@ -978,12 +1038,12 @@
 
     function renderCutsceneStage(stageType) {
       const stages = {
-        jinx:   `<div class="flex items-center gap-4 shake-jinx">${renderAvatarSVG("blob", 64, "")}<div class="px-3 py-1.5 rounded-xl bg-[#ff2a85] text-white font-black text-sm border-2 border-[#0d061c]">JINX! 0 PT</div>${renderAvatarSVG("cyclops", 64, "")}</div>`,
-        bonus:  `<div class="flex items-center gap-4">${renderAvatarSVG("crowny", 72, "avatar-win", true)}<div class="px-4 py-2 rounded-2xl bg-[#ffe600] text-[#0d061c] font-black text-sm border-2 border-[#0d061c]">⚡ QUIPLASH +500</div></div>`,
-        double: `<div class="flex items-center gap-4">${renderAvatarSVG("flame", 66, "avatar-win")}<div class="font-display text-4xl text-[#7cff3a] vs-pulse">2X PTS</div>${renderAvatarSVG("bolt", 66, "avatar-win")}</div>`,
-        triple: `<div class="flex items-center gap-2">${renderAvatarSVG("blob", 52, "avatar-float")}<span class="font-display text-3xl text-[#00e5ff]">1 · 2 · 3</span>${renderAvatarSVG("crowny", 52, "avatar-win", true)}</div>`,
-        lash:   `<div class="flex items-center gap-3">${renderAvatarSVG("crowny", 56, "avatar-float")}${renderAvatarSVG("ice", 56, "avatar-win", true)}${renderAvatarSVG("mint", 56, "avatar-float")}<span class="px-3 py-1 rounded-xl bg-[#ffe600] text-[#0d061c] font-black text-xs border-2 border-[#0d061c]">3 STEMMEN</span></div>`,
-        duel:   `<div class="flex items-center gap-4">${renderAvatarSVG("blob", 64, "avatar-float")}<div class="font-display text-3xl text-[#ffe600] vs-pulse">VS</div>${renderAvatarSVG("lime", 64, "avatar-float")}</div>`
+        jinx:   `<div class="flex items-center gap-4 shake-jinx">${renderAvatarSVG("cyan_grin", 64, "")}<div class="px-3 py-1.5 rounded-xl bg-[#ff2a85] text-white font-black text-sm border-2 border-[#0d061c]">JINX! 0 PT</div>${renderAvatarSVG("coral_happy", 64, "")}</div>`,
+        bonus:  `<div class="flex items-center gap-4">${renderAvatarSVG("yellow_tuft", 72, "avatar-win", true)}<div class="px-4 py-2 rounded-2xl bg-[#ffe600] text-[#0d061c] font-black text-sm border-2 border-[#0d061c]">⚡ QUIPLASH +500</div></div>`,
+        double: `<div class="flex items-center gap-4">${renderAvatarSVG("orange_goofy", 66, "avatar-win")}<div class="font-display text-4xl text-[#7cff3a] vs-pulse">2X PTS</div>${renderAvatarSVG("gold_cheeky", 66, "avatar-win")}</div>`,
+        triple: `<div class="flex items-center gap-2">${renderAvatarSVG("cyan_grin", 52, "avatar-float")}<span class="font-display text-3xl text-[#00e5ff]">1 · 2 · 3</span>${renderAvatarSVG("yellow_tuft", 52, "avatar-win", true)}</div>`,
+        lash:   `<div class="flex items-center gap-3">${renderAvatarSVG("yellow_tuft", 56, "avatar-float")}${renderAvatarSVG("blue_laugh", 56, "avatar-win", true)}${renderAvatarSVG("mint_suspect", 56, "avatar-float")}<span class="px-3 py-1 rounded-xl bg-[#ffe600] text-[#0d061c] font-black text-xs border-2 border-[#0d061c]">3 STEMMEN</span></div>`,
+        duel:   `<div class="flex items-center gap-4">${renderAvatarSVG("cyan_grin", 64, "avatar-float")}<div class="font-display text-3xl text-[#ffe600] vs-pulse">VS</div>${renderAvatarSVG("lime_grump", 64, "avatar-float")}</div>`
       };
       return stages[stageType] || stages.duel;
     }
@@ -1234,7 +1294,7 @@
       const sc = scenes[idx];
       $("cutscene-tag").textContent = roundNum === 4 ? "FINALE-FILMPJE" : roundNum === 3 ? "THRIPLASH FILMPJE" : `RONDE ${roundNum} FILMPJE`;
       $("cutscene-progress").textContent = `Scène ${idx + 1} / ${scenes.length}`;
-      $("cutscene-host-avatar").innerHTML = renderAvatarSVG("crowny", 72, "avatar-win", true);
+      $("cutscene-host-avatar").innerHTML = renderAvatarSVG("yellow_tuft", 72, "avatar-win", true);
       $("cutscene-headline").textContent = sc.headline;
       $("cutscene-sub").textContent = sc.sub;
       $("cutscene-stage").innerHTML = renderCutsceneStage(sc.stage);
@@ -1834,7 +1894,7 @@
       } else {
         const reset = {};
         Object.entries(state.currentRoom.players || {}).forEach(([id, p]) => {
-          reset[id] = { name: p.name, avatar: p.avatar || "blob", score: 0, alive: true };
+          reset[id] = { name: p.name, avatar: p.avatar || "cyan_grin", score: 0, alive: true };
         });
         state.roomRef.update({ players: reset, round: 1, phase: "lobby" });
       }
@@ -1860,7 +1920,7 @@
         $("lobby-players").innerHTML = playersArr.map(([pid, p]) => `
           <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-[#0d061c]/85 border-2 border-[#ffe600]/40">
             <div class="flex items-center gap-2.5 min-w-0">
-              ${renderAvatarSVG(p.avatar || "blob", 42, "avatar-float")}
+              ${renderAvatarSVG(p.avatar || "cyan_grin", 42, "avatar-float")}
               <div class="min-w-0">
                 <p class="font-extrabold text-sm text-white truncate">${escapeHtml(p.name)}</p>
                 <p class="text-[11px] text-[#00e5ff] font-bold">${pid === data.hostId ? "Host" : "Speler"}</p>
@@ -1883,12 +1943,12 @@
       if (data.phase === "los") {
         const order = data.losTurnOrder || Object.keys(data.players || {});
         const activePid = order[data.losTurnIdx || 0];
-        const activePlayer = data.players?.[activePid] || { name: "---", avatar: "blob" };
+        const activePlayer = data.players?.[activePid] || { name: "---", avatar: "cyan_grin" };
         const aliveList = playersArr.filter(([, p]) => p.alive !== false);
 
         $("los-category-label").textContent = data.losCategory || "Categorie";
         $("los-alive-count").textContent = `${aliveList.length}/${playersArr.length} in leven`;
-        $("los-active-avatar").innerHTML = renderAvatarSVG(activePlayer.avatar || "blob", 60, "avatar-win");
+        $("los-active-avatar").innerHTML = renderAvatarSVG(activePlayer.avatar || "cyan_grin", 60, "avatar-win");
         $("los-active-name").textContent = activePlayer.name;
         $("los-status-msg").textContent = data.losLastEvent || "Wachten op antwoord...";
 
@@ -1907,7 +1967,7 @@
           return `
             <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border-2 ${isTurn ? "bg-[#ffe600]/20 border-[#ffe600]" : isAlive ? "bg-[#0d061c]/80 border-[#00e5ff]/40" : "bg-black/50 border-white/15 opacity-50"}">
               <div class="flex items-center gap-2 min-w-0">
-                ${renderAvatarSVG(p.avatar || "blob", 38, isTurn ? "avatar-win" : "")}
+                ${renderAvatarSVG(p.avatar || "cyan_grin", 38, isTurn ? "avatar-win" : "")}
                 <div class="min-w-0">
                   <p class="font-extrabold text-xs text-white truncate">${escapeHtml(p.name)}</p>
                   <p class="text-[10px] font-black ${isAlive ? "text-[#7cff3a]" : "text-[#ff2a85]"}">${isAlive ? (isTurn ? "BEURT" : "IN LEVEN") : "AF"}</p>
@@ -2110,8 +2170,8 @@
         const totalVotes = Object.keys(votesObj).length;
         const aVotes = Object.values(votesObj).filter(v => v === "a").length;
         const bVotes = Object.values(votesObj).filter(v => v === "b").length;
-        const aPlayer = data.players[m.aId] || { name: "A", avatar: "blob" };
-        const bPlayer = data.players[m.bId] || { name: "B", avatar: "cyclops" };
+        const aPlayer = data.players[m.aId] || { name: "A", avatar: "cyan_grin" };
+        const bPlayer = data.players[m.bId] || { name: "B", avatar: "coral_happy" };
         const isJinx = !!m.isJinx;
         const isQuiplash = !isJinx && totalVotes >= 2 && (aVotes === totalVotes || bVotes === totalVotes);
         const aWins = !isJinx && aVotes > bVotes;
@@ -2129,8 +2189,8 @@
         }
 
         $("reveal-winner-text").textContent = isJinx ? "JINX!" : aWins ? `${aPlayer.name} WINT!` : bWins ? `${bPlayer.name} WINT!` : "GELIJKSPEL!";
-        $("reveal-a-avatar").innerHTML = renderAvatarSVG(aPlayer.avatar || "blob", 54, aWins ? "avatar-win" : "avatar-float", aWins);
-        $("reveal-b-avatar").innerHTML = renderAvatarSVG(bPlayer.avatar || "cyclops", 54, bWins ? "avatar-win" : "avatar-float", bWins);
+        $("reveal-a-avatar").innerHTML = renderAvatarSVG(aPlayer.avatar || "cyan_grin", 54, aWins ? "avatar-win" : "avatar-float", aWins);
+        $("reveal-b-avatar").innerHTML = renderAvatarSVG(bPlayer.avatar || "coral_happy", 54, bWins ? "avatar-win" : "avatar-float", bWins);
         $("reveal-a-author").textContent = aPlayer.name + (m.aSafety ? " · Safety Quip" : "");
         $("reveal-a-text").textContent = m.aText || "(leeg)";
         $("reveal-a-meta").textContent = `${aVotes} stem(men) · +${m.aPts || 0} pt`;
@@ -2171,12 +2231,12 @@
         $("lash-votes-left").textContent = state.isTVHost ? "TV-scherm" : `${left} stem(men) over`;
 
         $("lash-entries").innerHTML = Object.entries(subs).map(([pid, text]) => {
-          const p = data.players[pid] || { name: "Speler", avatar: "blob" };
+          const p = data.players[pid] || { name: "Speler", avatar: "cyan_grin" };
           const disabledAdd = state.isTVHost || pid === uid || left <= 0;
           return `
             <div class="qp-answer-bar qp-bar-a flex items-center justify-between gap-3 p-3.5 pl-7">
               <div class="flex items-center gap-3 min-w-0">
-                ${renderAvatarSVG(p.avatar || "blob", 46, "avatar-float")}
+                ${renderAvatarSVG(p.avatar || "cyan_grin", 46, "avatar-float")}
                 <div class="min-w-0">
                   <p class="text-xs text-[#ff2a85] font-black">${escapeHtml(p.name)}${pid === uid ? " (jij)" : ""}</p>
                   <p class="text-[#0d061c] font-extrabold truncate">${escapeHtml(text || "(leeg)")}</p>
@@ -2203,7 +2263,7 @@
           <div class="qp-answer-bar ${i % 2 === 0 ? "qp-bar-a" : "qp-bar-b"} flex items-center justify-between p-3.5 pl-7 ${i === 0 ? "ring-4 ring-[#ffe600]" : ""}">
             <div class="flex items-center gap-3">
               <span class="font-display text-2xl text-[#0d061c] w-6 text-center">${i + 1}</span>
-              ${renderAvatarSVG(p.avatar || "blob", 48, i === 0 ? "avatar-win" : "avatar-float", i === 0)}
+              ${renderAvatarSVG(p.avatar || "cyan_grin", 48, i === 0 ? "avatar-win" : "avatar-float", i === 0)}
               <span class="font-extrabold text-[#0d061c] text-lg">${escapeHtml(p.name)}</span>
             </div>
             <span class="font-display text-2xl text-[#ff2a85]">${p.score} PT</span>
