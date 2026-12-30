@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WHIPLASH — Quiplash Edition (18+)</title>
+  <title>WHIPLASH 3 — Quiplash Edition (18+)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@500;700;800;900&display=swap');
@@ -15,6 +15,7 @@
       --qp-pink: #ff2a85;
       --qp-cyan: #00e5ff;
       --qp-lime: #7cff3a;
+      --qp-clay: #f4a261;
       --qp-ink: #0d061c;
     }
 
@@ -31,17 +32,57 @@
       overflow-x: hidden;
     }
 
-    /* Subtiel Jackbox-podiumraster */
-    body::before {
-      content: "";
+    /* Draaiende achtergrond-cirkel met vliegende poppetjes */
+    #bg-spinner-stage {
       position: fixed;
       inset: 0;
-      background-image:
-        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-      background-size: 38px 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       pointer-events: none;
+      overflow: hidden;
       z-index: 0;
+    }
+
+    .bg-wheel {
+      position: relative;
+      width: min(115vmax, 980px);
+      height: min(115vmax, 980px);
+      border-radius: 9999px;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 230, 0, 0.09) 0deg 15deg,
+        rgba(255, 42, 133, 0.08) 15deg 30deg,
+        rgba(0, 229, 255, 0.07) 30deg 45deg,
+        rgba(18, 6, 44, 0.22) 45deg 60deg
+      );
+      border: 3px dashed rgba(255, 230, 0, 0.22);
+      animation: wheelSpin 34s linear infinite;
+    }
+
+    .flyer-orbit {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 0;
+      height: 0;
+      transform: rotate(var(--angle)) translateY(calc(var(--radius) * -1));
+    }
+
+    .flyer-bob {
+      transform: translate(-50%, -50%) rotate(calc(var(--angle) * -1));
+      animation: flyerSpin 5.5s ease-in-out infinite alternate;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+      opacity: 0.72;
+    }
+
+    @keyframes wheelSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes flyerSpin {
+      0%   { transform: translate(-50%, -50%) rotate(-18deg) scale(0.92); }
+      100% { transform: translate(-50%, -50%) rotate(18deg) scale(1.08); }
     }
 
     .font-display {
@@ -50,11 +91,12 @@
     }
 
     .qp-panel {
-      background: linear-gradient(180deg, rgba(35, 11, 82, 0.96) 0%, rgba(18, 6, 44, 0.98) 100%);
+      background: linear-gradient(180deg, rgba(35, 11, 82, 0.94) 0%, rgba(18, 6, 44, 0.97) 100%);
       border: 4px solid var(--qp-yellow);
       box-shadow:
         0 10px 0 var(--qp-ink),
         0 0 60px rgba(255, 42, 133, 0.25);
+      backdrop-filter: blur(8px);
     }
 
     .qp-logo {
@@ -85,7 +127,6 @@
       box-shadow: 0 2px 0 var(--qp-ink);
     }
 
-    /* Typische Quiplash antwoordbalken */
     .qp-answer-bar {
       position: relative;
       background: #fff9e6;
@@ -202,6 +243,11 @@
 </head>
 <body class="flex flex-col items-center justify-center p-3 sm:p-6">
 
+  <!-- Draaiende achtergrond met vliegende poppetjes -->
+  <div id="bg-spinner-stage" aria-hidden="true">
+    <div id="bg-wheel" class="bg-wheel"></div>
+  </div>
+
   <div id="confetti-layer"></div>
 
   <div class="w-full max-w-2xl qp-panel rounded-[2rem] p-5 sm:p-8 space-y-6 relative overflow-hidden z-10">
@@ -211,7 +257,7 @@
     <!-- Top Bar -->
     <div class="flex flex-wrap items-center justify-between gap-2 relative z-10">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ffe600] text-[#0d061c] border-2 border-[#0d061c] text-xs font-black tracking-wider uppercase">
-        <span>18+ QUIPLASH · MAX 12</span>
+        <span>18+ QUIPLASH 3 · MAX 12</span>
         <span id="role-badge" class="hidden px-2 py-0.5 rounded-full bg-[#ff2a85] text-white font-black">TV</span>
         <span id="header-timer" class="hidden px-2 py-0.5 rounded-full bg-[#00e5ff] text-[#0d061c] font-mono font-black">0s</span>
       </div>
@@ -234,8 +280,8 @@
 
     <!-- Titel -->
     <div class="text-center space-y-1 relative z-10">
-      <h1 class="text-6xl sm:text-7xl qp-logo leading-none">WHIPLASH</h1>
-      <p class="text-[#fff9e6]/85 text-sm font-bold tracking-wide">De show waar jouw slechtste gedachten winnen.</p>
+      <h1 class="text-6xl sm:text-7xl qp-logo leading-none">WHIPLASH 3</h1>
+      <p class="text-[#fff9e6]/85 text-sm font-bold tracking-wide">Twee tickets naar Chucklesville — Safety Quips, Thriplash &amp; Last Lash.</p>
     </div>
 
     <!-- 1. HOME -->
@@ -294,7 +340,7 @@
             Kopieer
           </button>
         </div>
-        <p class="text-xs font-bold">2 t/m 12 spelers · Unieke poppetjes worden automatisch geblokkeerd.</p>
+        <p class="text-xs font-bold">2 t/m 12 spelers · Ronde 1 → Ronde 2 (2x) → Thriplash (3x) → Last Lash.</p>
       </div>
 
       <div class="space-y-2.5">
@@ -324,7 +370,7 @@
         </button>
         <button id="start-game-btn" type="button"
           class="w-full py-4 rounded-2xl text-xl text-[#0d061c] bg-[#7cff3a] qp-btn">
-          START QUIPLASH!
+          START QUIPLASH 3!
         </button>
       </div>
       <p id="waiting-host-msg" class="hidden text-center text-sm text-[#ffe600] font-bold animate-pulse">
@@ -339,7 +385,7 @@
         <span id="cutscene-progress" class="text-[#00e5ff] font-mono">Scène 1 / 3</span>
       </div>
 
-      <div class="rounded-3xl bg-[#0d061c]/85 border-4 border-[#ffe600] p-5 sm:p-6 space-y-5">
+      <div class="rounded-3xl bg-[#0d061c]/85 border-4 border-[#f4a261] p-5 sm:p-6 space-y-5">
         <div class="flex flex-col sm:flex-row items-center gap-4">
           <div id="cutscene-host-avatar"></div>
           <div class="qp-speech rounded-3xl px-5 py-3.5 flex-1 text-center sm:text-left">
@@ -348,7 +394,7 @@
           </div>
         </div>
 
-        <div id="cutscene-stage" class="min-h-[124px] rounded-2xl bg-gradient-to-r from-[#2b0d5c] via-[#160836] to-[#4a0b3a] border-2 border-white/20 p-4 flex items-center justify-center"></div>
+        <div id="cutscene-stage" class="min-h-[124px] rounded-2xl bg-gradient-to-r from-[#2b0d5c] via-[#160836] to-[#4a0b3a] border-2 border-[#f4a261]/50 p-4 flex items-center justify-center"></div>
 
         <div class="w-full h-3 rounded-full bg-[#1b0942] border-2 border-[#0d061c] overflow-hidden">
           <div id="cutscene-bar" class="h-full bg-[#ffe600] transition-all duration-300" style="width: 0%"></div>
@@ -378,15 +424,15 @@
 
       <div id="write-tv-area" class="hidden text-center space-y-4 py-8">
         <p class="font-display text-4xl text-[#ffe600]">KIJK OP JE TELEFOON!</p>
-        <p class="text-sm text-purple-100/85 font-bold">Iedereen typt nu zijn/haar antwoorden.</p>
+        <p class="text-sm text-purple-100/85 font-bold">Iedereen typt nu zijn/haar antwoorden (of pakt een Safety Quip).</p>
         <div id="write-tv-progress" class="flex flex-wrap justify-center gap-2 pt-2"></div>
       </div>
 
       <div id="write-form-area" class="space-y-4">
         <div id="write-prompts-container" class="space-y-3"></div>
-        <div class="flex items-center justify-between text-xs text-purple-100/80 font-bold">
-          <button id="auto-fill-btn" type="button" class="text-[#00e5ff] hover:underline font-black">
-            Vul grappige suggesties in
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-purple-100/80 font-bold">
+          <button id="safety-all-btn" type="button" class="px-3 py-1.5 rounded-xl bg-[#f4a261] text-[#0d061c] border-2 border-[#0d061c] font-black">
+            🛡 Safety Quip voor alles
           </button>
           <span>Geen zelfstemmen bij duels</span>
         </div>
@@ -422,7 +468,10 @@
       <div class="relative grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
         <button id="vote-a" type="button"
           class="qp-answer-bar qp-bar-a p-5 pl-7 disabled:opacity-45 disabled:cursor-not-allowed text-left space-y-2">
-          <span class="inline-block text-xs font-black px-2.5 py-0.5 rounded-md bg-[#00e5ff] text-[#0d061c] border-2 border-[#0d061c]">A</span>
+          <div class="flex items-center gap-2">
+            <span class="inline-block text-xs font-black px-2.5 py-0.5 rounded-md bg-[#00e5ff] text-[#0d061c] border-2 border-[#0d061c]">A</span>
+            <span id="safety-a-tag" class="hidden text-[10px] font-black px-2 py-0.5 rounded-md bg-[#f4a261] text-[#0d061c] border border-[#0d061c]">SAFETY QUIP</span>
+          </div>
           <p id="answer-a-text" class="text-lg sm:text-xl font-extrabold break-words"></p>
         </button>
 
@@ -432,7 +481,10 @@
 
         <button id="vote-b" type="button"
           class="qp-answer-bar qp-bar-b p-5 pl-7 disabled:opacity-45 disabled:cursor-not-allowed text-left space-y-2">
-          <span class="inline-block text-xs font-black px-2.5 py-0.5 rounded-md bg-[#ff2a85] text-white border-2 border-[#0d061c]">B</span>
+          <div class="flex items-center gap-2">
+            <span class="inline-block text-xs font-black px-2.5 py-0.5 rounded-md bg-[#ff2a85] text-white border-2 border-[#0d061c]">B</span>
+            <span id="safety-b-tag" class="hidden text-[10px] font-black px-2 py-0.5 rounded-md bg-[#f4a261] text-[#0d061c] border border-[#0d061c]">SAFETY QUIP</span>
+          </div>
           <p id="answer-b-text" class="text-lg sm:text-xl font-extrabold break-words"></p>
         </button>
       </div>
@@ -631,6 +683,24 @@
       `;
     }
 
+    function initFlyingAvatarsWheel() {
+      const wheel = document.getElementById("bg-wheel");
+      if (!wheel) return;
+      wheel.innerHTML = AVATARS.map((av, idx) => {
+        const angle = idx * (360 / AVATARS.length);
+        const radius = idx % 2 === 0 ? 330 : 235;
+        const size = idx % 2 === 0 ? 68 : 54;
+        return `
+          <div class="flyer-orbit" style="--angle:${angle}deg; --radius:${radius}px;">
+            <div class="flyer-bob" style="animation-delay:${-idx * 0.45}s;">
+              ${renderAvatarSVG(av.id, size, "", idx % 4 === 0)}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+    initFlyingAvatarsWheel();
+
     const PROMPTS_NORMAL = [
       "De slechtste openingszin die je ooit in een kroeg kunt gebruiken.",
       "Wat je écht niet wilt horen van je tandarts.",
@@ -641,9 +711,7 @@
       "Een slechte slogan voor een rijschool.",
       "Wat een piloot nooit over de intercom moet zeggen.",
       "De slechtste superkracht die je maar kunt bedenken.",
-      "Wat je écht niet wilt vinden in je kapsalon.",
-      "De slechtste naam voor een sportschool.",
-      "Een belachelijke reden om een sollicitatiegesprek af te breken."
+      "Wat je écht niet wilt vinden in je kapsalon."
     ];
 
     const PROMPTS_SPICY = [
@@ -657,10 +725,15 @@
       "Het raarste dat ooit in jouw nachtkastje heeft gelegen.",
       "Een slechte safe word tijdens een gezellige avond.",
       "Wat de buurman hoort als de muren te dun zijn.",
-      "De meest verdachte reden om meteen je telefoon om te draaien op tafel.",
       "Iets dat je na drie biertjes altijd een goed idee vindt, maar de volgende ochtend niet.",
-      "De slechtste smoes als je betrapt wordt op het stelen van een bitterbal.",
-      "Wat je nooit moet appen naar de groepsapp na middernacht."
+      "De slechtste smoes als je betrapt wordt op het stelen van een bitterbal."
+    ];
+
+    const TRIPLE_PROMPTS = [
+      "De 3 slechtste materialen om een huis van te bouwen.",
+      "De 3 meest irritante gewoontes in een vriendengroep.",
+      "De 3 slechtste ideeën om op een date te dragen.",
+      "De 3 meest afgewezen spelshows ooit."
     ];
 
     const LAST_LASH_PROMPTS = [
@@ -669,37 +742,43 @@
       "De meest onverantwoorde afterparty-regel ooit bedacht."
     ];
 
-    const AUTO_ANSWERS = [
+    const SAFETY_QUIPS = [
       "Mijn advocaat adviseert me hier niet op te antwoorden.",
       "Twee frikandellen speciaal en een dikke knuffel.",
       "Dat gebeurde maar één keer op vakantie.",
       "Vraag het aan mijn ex.",
       "Ik doe alsof ik slaap.",
-      "Geen commentaar, eerst bier."
+      "Geen commentaar, eerst bier.",
+      "Counting to 68.",
+      "Touch my butt."
     ];
 
     const CUTSCENE_SCRIPTS = {
       1: [
-        { headline: "WELKOM BIJ WHIPLASH!", sub: "Je krijgt 2 prompts. Typ het allergrappigste antwoord voordat de tijd op is.", stage: "duel" },
-        { headline: "JINX = 0 PUNTEN!", sub: "Schrijft iemand exact hetzelfde als zijn tegenstander? Dan staan jullie allebei droog.", stage: "jinx" },
-        { headline: "QUIPLASH BONUS!", sub: "100% van de stemmen = dikke bonuspunten.", stage: "bonus" }
+        { headline: "RONDE 1: GEEN GENADE!", sub: "Twee prompts, nul genade. Typ iets dat beter is dan 'mijn advocaat zegt nee'.", stage: "duel" },
+        { headline: "JINX = 0 PUNTEN!", sub: "Exact hetzelfde antwoord als je tegenstander? Dan staan jullie allebei droog.", stage: "jinx" },
+        { headline: "QUIPLASH BONUS!", sub: "100% van de stemmen = dikke bonuspunten voor je ego.", stage: "bonus" }
       ],
       2: [
-        { headline: "RONDE 2: DUBBELE PUNTEN!", sub: "Nu telt elke punchline 2x zo hard.", stage: "double" },
-        { headline: "SCHERP BLIJVEN", sub: "Korte, smerige of geniale antwoorden winnen vaker.", stage: "duel" }
+        { headline: "RONDE 2: ALLES X2!", sub: "Nu telt zelfs een halve bitterbalgrap als dubbele winst.", stage: "double" },
+        { headline: "SAFETY QUIPS PARAAT", sub: "Bevroren brein? Klik op Safety Quip en hoop op medelijden.", stage: "duel" }
       ],
       3: [
-        { headline: "FINALE: LAST LASH!", sub: "Eén 18+ slotprompt voor iedereen. Verdeel maximaal 3 stemmen!", stage: "lash" }
+        { headline: "RONDE 3: THRIPLASH!", sub: "Drie antwoorden per vraag. Hoe korter en smeriger, hoe sneller het podium huilt.", stage: "triple" }
+      ],
+      4: [
+        { headline: "FINALE: LAST LASH!", sub: "Eén 18+ slotvraag en drie stemmen. Verdeel ze slim — of verraad je beste vriend.", stage: "lash" }
       ]
     };
 
     function renderCutsceneStage(stageType) {
       const stages = {
-        jinx: `<div class="flex items-center gap-4 shake-jinx">${renderAvatarSVG("blob", 64, "")}<div class="px-3 py-1.5 rounded-xl bg-[#ff2a85] text-white font-black text-sm border-2 border-[#0d061c]">JINX! 0 PT</div>${renderAvatarSVG("cyclops", 64, "")}</div>`,
-        bonus: `<div class="flex items-center gap-4">${renderAvatarSVG("crowny", 72, "avatar-win", true)}<div class="px-4 py-2 rounded-2xl bg-[#ffe600] text-[#0d061c] font-black text-sm border-2 border-[#0d061c]">⚡ QUIPLASH +500</div></div>`,
+        jinx:   `<div class="flex items-center gap-4 shake-jinx">${renderAvatarSVG("blob", 64, "")}<div class="px-3 py-1.5 rounded-xl bg-[#ff2a85] text-white font-black text-sm border-2 border-[#0d061c]">JINX! 0 PT</div>${renderAvatarSVG("cyclops", 64, "")}</div>`,
+        bonus:  `<div class="flex items-center gap-4">${renderAvatarSVG("crowny", 72, "avatar-win", true)}<div class="px-4 py-2 rounded-2xl bg-[#ffe600] text-[#0d061c] font-black text-sm border-2 border-[#0d061c]">⚡ QUIPLASH +500</div></div>`,
         double: `<div class="flex items-center gap-4">${renderAvatarSVG("flame", 66, "avatar-win")}<div class="font-display text-4xl text-[#7cff3a] vs-pulse">2X PTS</div>${renderAvatarSVG("bolt", 66, "avatar-win")}</div>`,
-        lash: `<div class="flex items-center gap-3">${renderAvatarSVG("crowny", 56, "avatar-float")}${renderAvatarSVG("ice", 56, "avatar-win", true)}${renderAvatarSVG("mint", 56, "avatar-float")}<span class="px-3 py-1 rounded-xl bg-[#ffe600] text-[#0d061c] font-black text-xs border-2 border-[#0d061c]">3 STEMMEN</span></div>`,
-        duel: `<div class="flex items-center gap-4">${renderAvatarSVG("blob", 64, "avatar-float")}<div class="font-display text-3xl text-[#ffe600] vs-pulse">VS</div>${renderAvatarSVG("lime", 64, "avatar-float")}</div>`
+        triple: `<div class="flex items-center gap-2">${renderAvatarSVG("blob", 52, "avatar-float")}<span class="font-display text-3xl text-[#00e5ff]">1 · 2 · 3</span>${renderAvatarSVG("crowny", 52, "avatar-win", true)}</div>`,
+        lash:   `<div class="flex items-center gap-3">${renderAvatarSVG("crowny", 56, "avatar-float")}${renderAvatarSVG("ice", 56, "avatar-win", true)}${renderAvatarSVG("mint", 56, "avatar-float")}<span class="px-3 py-1 rounded-xl bg-[#ffe600] text-[#0d061c] font-black text-xs border-2 border-[#0d061c]">3 STEMMEN</span></div>`,
+        duel:   `<div class="flex items-center gap-4">${renderAvatarSVG("blob", 64, "avatar-float")}<div class="font-display text-3xl text-[#ffe600] vs-pulse">VS</div>${renderAvatarSVG("lime", 64, "avatar-float")}</div>`
       };
       return stages[stageType] || stages.duel;
     }
@@ -724,7 +803,8 @@
       lastRevealKey: "",
       lastScoresKey: "",
       submitting: false,
-      autoRevealingKey: ""
+      autoRevealingKey: "",
+      usedSafetyIndices: new Set()
     };
 
     const ALL_SCREENS = [
@@ -755,6 +835,10 @@
       return (str || "").toLowerCase().replace(/[^a-z0-9à-ÿ\s]/gi, "").trim().replace(/\s+/g, " ");
     }
 
+    function randomSafetyQuip() {
+      return SAFETY_QUIPS[Math.floor(Math.random() * SAFETY_QUIPS.length)];
+    }
+
     function showError(msg) {
       const el = $("home-error");
       el.textContent = msg;
@@ -763,7 +847,7 @@
 
     function launchConfetti(count = 42) {
       const layer = $("confetti-layer");
-      const colors = ["#ff2a85", "#00e5ff", "#ffe600", "#7cff3a", "#a855f7"];
+      const colors = ["#ff2a85", "#00e5ff", "#ffe600", "#7cff3a", "#f4a261"];
       for (let i = 0; i < count; i++) {
         const piece = document.createElement("div");
         piece.className = "confetti-piece";
@@ -860,7 +944,7 @@
       const scenes = CUTSCENE_SCRIPTS[roundNum] || CUTSCENE_SCRIPTS[1];
       const idx = Math.max(0, Math.min(sceneIdx, scenes.length - 1));
       const sc = scenes[idx];
-      $("cutscene-tag").textContent = roundNum === 3 ? "FINALE-FILMPJE" : `RONDE ${roundNum} FILMPJE`;
+      $("cutscene-tag").textContent = roundNum === 4 ? "FINALE-FILMPJE" : roundNum === 3 ? "THRIPLASH FILMPJE" : `RONDE ${roundNum} FILMPJE`;
       $("cutscene-progress").textContent = `Scène ${idx + 1} / ${scenes.length}`;
       $("cutscene-host-avatar").innerHTML = renderAvatarSVG("crowny", 72, "avatar-win", true);
       $("cutscene-headline").textContent = sc.headline;
@@ -888,14 +972,15 @@
       const timerSec = state.currentRoom.timerSec || 60;
       const deadline = timerSec > 0 ? Date.now() + timerSec * 1000 : null;
       state.roomRef.update({
-        phase: state.currentRoom.round === 3 ? "lash-write" : "write",
+        phase: state.currentRoom.round === 4 ? "lash-write" : "write",
         deadline
       });
     }
 
     function prepareRoundWithCutscene(roundNum, playersObj, isSpicy) {
       const pIds = shuffle(Object.keys(playersObj || {}));
-      const pool = shuffle(isSpicy ? [...PROMPTS_SPICY, ...PROMPTS_NORMAL] : [...PROMPTS_NORMAL]);
+      const isTriple = roundNum === 3;
+      const pool = shuffle(isTriple ? TRIPLE_PROMPTS : (isSpicy ? [...PROMPTS_SPICY, ...PROMPTS_NORMAL] : [...PROMPTS_NORMAL]));
       const promptAssignments = {};
       pIds.forEach(id => { promptAssignments[id] = []; });
 
@@ -907,9 +992,14 @@
         if (aId === bId) continue;
         const prompt = pool[i % pool.length];
         const matchIndex = matches.length;
-        matches.push({ prompt, aId, bId, aText: "", bText: "", votes: {}, scored: false });
-        promptAssignments[aId].push({ matchIndex, slot: "a", prompt });
-        promptAssignments[bId].push({ matchIndex, slot: "b", prompt });
+        matches.push({
+          prompt, isTriple, aId, bId,
+          aText: "", bText: "",
+          aSafety: false, bSafety: false,
+          votes: {}, scored: false
+        });
+        promptAssignments[aId].push({ matchIndex, slot: "a", prompt, isTriple });
+        promptAssignments[bId].push({ matchIndex, slot: "b", prompt, isTriple });
       }
 
       state.roomRef.update({
@@ -929,7 +1019,7 @@
       Object.keys(playersObj || {}).forEach(id => { submissions[id] = ""; });
       state.roomRef.update({
         phase: "cutscene",
-        round: 3,
+        round: 4,
         lashPrompt: prompt,
         lashSubmissions: submissions,
         lashVotes: {},
@@ -948,13 +1038,13 @@
       const totalVotes = Object.keys(votesObj).length;
       const aVotes = Object.values(votesObj).filter(v => v === "a").length;
       const bVotes = Object.values(votesObj).filter(v => v === "b").length;
-      const mult = room.round === 2 ? 2 : 1;
+      const mult = room.round === 2 ? 2 : room.round === 3 ? 2.5 : 1;
       const isJinx = normalizeAnswer(m.aText) === normalizeAnswer(m.bText) && normalizeAnswer(m.aText) !== "";
       const updates = { phase: "reveal" };
 
       if (!m.scored && !isJinx && totalVotes > 0) {
-        const aPts = Math.round((aVotes / totalVotes) * 1000 * mult) + (aVotes === totalVotes && totalVotes >= 2 ? 500 * mult : 0);
-        const bPts = Math.round((bVotes / totalVotes) * 1000 * mult) + (bVotes === totalVotes && totalVotes >= 2 ? 500 * mult : 0);
+        const aPts = Math.round((aVotes / totalVotes) * 1000 * mult) + (aVotes === totalVotes && totalVotes >= 2 ? Math.round(500 * mult) : 0);
+        const bPts = Math.round((bVotes / totalVotes) * 1000 * mult) + (bVotes === totalVotes && totalVotes >= 2 ? Math.round(500 * mult) : 0);
         updates[`players/${m.aId}/score`] = (room.players[m.aId]?.score || 0) + aPts;
         updates[`players/${m.bId}/score`] = (room.players[m.bId]?.score || 0) + bPts;
         updates[`matches/${idx}/scored`] = true;
@@ -991,6 +1081,17 @@
       state.roomRef.child("players/" + targetUid).remove();
     }
     window.kickPlayer = kickPlayer;
+
+    function applySafetyToCard(cardIdx) {
+      SFX.click();
+      state.usedSafetyIndices.add(cardIdx);
+      const card = document.querySelector(`[data-safety-card="${cardIdx}"]`);
+      if (!card) return;
+      card.querySelectorAll(".quiplash-input").forEach(inp => {
+        inp.value = randomSafetyQuip();
+      });
+    }
+    window.applySafetyToCard = applySafetyToCard;
 
     function addLashVote(targetId) {
       const room = state.currentRoom;
@@ -1144,15 +1245,19 @@
       const pIds = Object.keys(state.currentRoom.players || {});
       if (pIds.length < 2) return alert("Minimaal 2 spelers nodig om te starten!");
       SFX.lock();
+      state.usedSafetyIndices.clear();
       const timerSec = parseInt($("timer-select").value, 10);
       state.roomRef.update({ timerSec });
       prepareRoundWithCutscene(1, state.currentRoom.players, state.currentRoom.spicy);
     });
 
-    $("auto-fill-btn").addEventListener("click", () => {
+    $("safety-all-btn").addEventListener("click", () => {
       SFX.click();
-      document.querySelectorAll(".quiplash-input").forEach(inp => {
-        inp.value = AUTO_ANSWERS[Math.floor(Math.random() * AUTO_ANSWERS.length)];
+      document.querySelectorAll("[data-safety-card]").forEach((card, idx) => {
+        state.usedSafetyIndices.add(idx);
+        card.querySelectorAll(".quiplash-input").forEach(inp => {
+          inp.value = randomSafetyQuip();
+        });
       });
     });
 
@@ -1162,14 +1267,22 @@
       SFX.lock();
       try {
         if (state.currentRoom.phase === "lash-write") {
-          const val = ($("lash-input")?.value || "").trim() || "Geen commentaar.";
+          const val = ($("lash-input")?.value || "").trim() || randomSafetyQuip();
           await state.roomRef.child(`lashSubmissions/${uid}`).set(val);
           return;
         }
-        const inputs = document.querySelectorAll(".quiplash-input");
-        for (const inp of inputs) {
-          const text = inp.value.trim() || "Geen commentaar.";
-          await state.roomRef.child(`matches/${inp.dataset.match}/${inp.dataset.slot}Text`).set(text);
+        const cards = document.querySelectorAll("[data-safety-card]");
+        for (let i = 0; i < cards.length; i++) {
+          const card = cards[i];
+          const inputs = [...card.querySelectorAll(".quiplash-input")];
+          const matchIdx = inputs[0].dataset.match;
+          const slot = inputs[0].dataset.slot;
+          const combined = inputs.length > 1
+            ? inputs.map((inp, n) => `${n + 1}. ${inp.value.trim() || randomSafetyQuip()}`).join(" · ")
+            : (inputs[0].value.trim() || randomSafetyQuip());
+          const usedSafety = state.usedSafetyIndices.has(i) || inputs.every(inp => !inp.value.trim());
+          await state.roomRef.child(`matches/${matchIdx}/${slot}Text`).set(combined);
+          await state.roomRef.child(`matches/${matchIdx}/${slot}Safety`).set(usedSafety);
         }
       } finally {
         state.submitting = false;
@@ -1232,9 +1345,12 @@
 
     $("host-scores-next-btn").addEventListener("click", () => {
       SFX.lock();
+      state.usedSafetyIndices.clear();
       if (state.currentRoom.round === 1) {
         prepareRoundWithCutscene(2, state.currentRoom.players, state.currentRoom.spicy);
       } else if (state.currentRoom.round === 2) {
+        prepareRoundWithCutscene(3, state.currentRoom.players, state.currentRoom.spicy);
+      } else if (state.currentRoom.round === 3) {
         prepareLastLashWithCutscene(state.currentRoom.players, state.currentRoom.spicy);
       } else {
         const reset = {};
@@ -1286,7 +1402,7 @@
         clearInterval(state.cutsceneTimer);
         const matches = data.matches || [];
         const filled = matches.reduce((a, m) => a + (m.aText ? 1 : 0) + (m.bText ? 1 : 0), 0);
-        $("write-round-badge").textContent = `Ronde ${data.round} van 2 · Last Lash volgt`;
+        $("write-round-badge").textContent = data.round === 3 ? "Ronde 3 · THRIPLASH (3x)" : `Ronde ${data.round} · ${data.round === 2 ? "2x Punten" : "1x Punten"}`;
         $("write-status").textContent = `${filled}/${matches.length * 2} ingevuld`;
         $("host-skip-write-btn").classList.toggle("hidden", !state.isHost);
 
@@ -1324,12 +1440,26 @@
           if (state.lastRenderedPhaseKey !== key) {
             state.lastRenderedPhaseKey = key;
             $("write-prompts-container").innerHTML = myPrompts.map((p, idx) => `
-              <div class="qp-answer-bar ${idx % 2 === 0 ? "qp-bar-a" : "qp-bar-b"} p-4 pl-7 space-y-2">
-                <p class="text-xs uppercase font-black text-[#ff2a85]">Prompt ${idx + 1}</p>
+              <div data-safety-card="${idx}" class="qp-answer-bar ${idx % 2 === 0 ? "qp-bar-a" : "qp-bar-b"} p-4 pl-7 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-xs uppercase font-black text-[#ff2a85]">Prompt ${idx + 1}${p.isTriple ? " · 3 ANTWOORDEN" : ""}</p>
+                  <button type="button" onclick="applySafetyToCard(${idx})" class="text-[11px] px-2.5 py-1 rounded-lg bg-[#f4a261] text-[#0d061c] border-2 border-[#0d061c] font-black">
+                    🛡 Safety Quip
+                  </button>
+                </div>
                 <p class="font-extrabold text-[#0d061c]">${escapeHtml(p.prompt)}</p>
-                <input type="text" maxlength="100" data-match="${p.matchIndex}" data-slot="${p.slot}"
-                  placeholder="Typ je antwoord..."
-                  class="quiplash-input w-full bg-white border-3 border-[#0d061c] rounded-xl px-3.5 py-2.5 text-[#0d061c] font-bold text-sm focus:outline-none focus:ring-4 focus:ring-[#ffe600]" />
+                ${p.isTriple
+                  ? [1, 2, 3].map(n => `
+                    <input type="text" maxlength="60" data-match="${p.matchIndex}" data-slot="${p.slot}"
+                      placeholder="Antwoord ${n}..."
+                      class="quiplash-input w-full bg-white border-3 border-[#0d061c] rounded-xl px-3.5 py-2 text-[#0d061c] font-bold text-sm focus:outline-none focus:ring-4 focus:ring-[#ffe600]" />
+                  `).join("")
+                  : `
+                    <input type="text" maxlength="100" data-match="${p.matchIndex}" data-slot="${p.slot}"
+                      placeholder="Typ je antwoord..."
+                      class="quiplash-input w-full bg-white border-3 border-[#0d061c] rounded-xl px-3.5 py-2.5 text-[#0d061c] font-bold text-sm focus:outline-none focus:ring-4 focus:ring-[#ffe600]" />
+                  `
+                }
               </div>
             `).join("");
           }
@@ -1369,8 +1499,13 @@
           if (state.lastRenderedPhaseKey !== key) {
             state.lastRenderedPhaseKey = key;
             $("write-prompts-container").innerHTML = `
-              <div class="qp-prompt-banner p-4 rounded-3xl space-y-2">
-                <p class="text-xs uppercase font-black">Finale Prompt</p>
+              <div data-safety-card="0" class="qp-prompt-banner p-4 rounded-3xl space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-xs uppercase font-black">Finale Prompt</p>
+                  <button type="button" onclick="applySafetyToCard(0)" class="text-[11px] px-2.5 py-1 rounded-lg bg-[#f4a261] text-[#0d061c] border-2 border-[#0d061c] font-black">
+                    🛡 Safety Quip
+                  </button>
+                </div>
                 <p class="font-extrabold text-[#0d061c]">${escapeHtml(data.lashPrompt)}</p>
                 <input id="lash-input" type="text" maxlength="100" placeholder="Jouw beste finale-antwoord..."
                   class="quiplash-input w-full bg-[#fff9e6] border-3 border-[#0d061c] rounded-xl px-3.5 py-2.5 text-[#0d061c] font-bold text-sm focus:outline-none" />
@@ -1389,11 +1524,13 @@
         const eligibleVoters = playersArr.filter(([pid]) => pid !== m.aId && pid !== m.bId).length;
         const isAuthor = m.aId === uid || m.bId === uid;
 
-        $("vote-round-badge").textContent = `Ronde ${data.round} · Duel ${data.matchIdx + 1}/${data.matches.length}`;
+        $("vote-round-badge").textContent = `${data.round === 3 ? "THRIPLASH" : `Ronde ${data.round}`} · Duel ${data.matchIdx + 1}/${data.matches.length}`;
         $("vote-count-badge").textContent = `${voteCount}/${eligibleVoters} stemmen`;
         $("vote-prompt").textContent = m.prompt;
         $("answer-a-text").textContent = m.aText || "(leeg)";
         $("answer-b-text").textContent = m.bText || "(leeg)";
+        $("safety-a-tag").classList.toggle("hidden", !m.aSafety);
+        $("safety-b-tag").classList.toggle("hidden", !m.bSafety);
         $("vote-a").disabled = state.isTVHost || isAuthor;
         $("vote-b").disabled = state.isTVHost || isAuthor;
         $("vote-msg").textContent = state.isTVHost
@@ -1443,10 +1580,10 @@
         $("reveal-winner-text").textContent = isJinx ? "JINX!" : aWins ? `${aPlayer.name} WINT!` : bWins ? `${bPlayer.name} WINT!` : "GELIJKSPEL!";
         $("reveal-a-avatar").innerHTML = renderAvatarSVG(aPlayer.avatar || "blob", 54, aWins ? "avatar-win" : "avatar-float", aWins);
         $("reveal-b-avatar").innerHTML = renderAvatarSVG(bPlayer.avatar || "cyclops", 54, bWins ? "avatar-win" : "avatar-float", bWins);
-        $("reveal-a-author").textContent = aPlayer.name;
+        $("reveal-a-author").textContent = aPlayer.name + (m.aSafety ? " · Safety Quip" : "");
         $("reveal-a-text").textContent = m.aText || "(leeg)";
         $("reveal-a-meta").textContent = `${aVotes} stem(men) · +${m.aPts || 0} pt`;
-        $("reveal-b-author").textContent = bPlayer.name;
+        $("reveal-b-author").textContent = bPlayer.name + (m.bSafety ? " · Safety Quip" : "");
         $("reveal-b-text").textContent = m.bText || "(leeg)";
         $("reveal-b-meta").textContent = `${bVotes} stem(men) · +${m.bPts || 0} pt`;
 
@@ -1509,8 +1646,8 @@
 
       if (data.phase === "scores") {
         const sorted = Object.values(data.players || {}).sort((a, b) => b.score - a.score);
-        const isFinal = data.round >= 3 && data.lashScored;
-        $("scores-title").textContent = isFinal ? "🏆 EINDSTAND WHIPLASH!" : `TUSSENSTAND RONDE ${data.round}`;
+        const isFinal = data.round >= 4 && data.lashScored;
+        $("scores-title").textContent = isFinal ? "🏆 EINDSTAND WHIPLASH 3!" : `TUSSENSTAND RONDE ${data.round}`;
         $("scores-list").innerHTML = sorted.map((p, i) => `
           <div class="qp-answer-bar ${i % 2 === 0 ? "qp-bar-a" : "qp-bar-b"} flex items-center justify-between p-3.5 pl-7 ${i === 0 ? "ring-4 ring-[#ffe600]" : ""}">
             <div class="flex items-center gap-3">
@@ -1534,8 +1671,10 @@
         btn.textContent = data.round === 1
           ? "RONDE 2 FILMPJE & 2X PUNTEN"
           : data.round === 2
-            ? "FINALE FILMPJE: LAST LASH"
-            : "NIEUW SPEL (TERUG NAAR LOBBY)";
+            ? "RONDE 3 FILMPJE: THRIPLASH (3X)"
+            : data.round === 3
+              ? "FINALE FILMPJE: LAST LASH"
+              : "NIEUW SPEL (TERUG NAAR LOBBY)";
         btn.classList.toggle("hidden", !state.isHost);
         showScreen("screen-scores");
       }
