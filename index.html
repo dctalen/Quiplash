@@ -258,6 +258,11 @@
       0%, 100% { transform: scale(1) rotate(-6deg); }
       50%      { transform: scale(1.16) rotate(6deg); }
     }
+    @keyframes emoteFloatUp {
+      0%   { transform: translateY(0) scale(0.7) rotate(-8deg); opacity: 0; }
+      20%  { opacity: 1; transform: translateY(-24px) scale(1.15) rotate(8deg); }
+      100% { transform: translateY(-190px) scale(0.95) rotate(-6deg); opacity: 0; }
+    }
 
     .avatar-float { animation: floaty 2.8s ease-in-out infinite; }
     .avatar-win   { animation: winJump 0.95s ease-in-out infinite; }
@@ -272,6 +277,16 @@
       pointer-events: none;
       border-radius: 3px;
       animation: confettiFall linear forwards;
+    }
+
+    .emote-float {
+      position: fixed;
+      bottom: 14vh;
+      z-index: 70;
+      font-size: 2.35rem;
+      pointer-events: none;
+      animation: emoteFloatUp 1.7s ease-out forwards;
+      filter: drop-shadow(0 6px 0 #0d061c);
     }
 
     .vote-bar-fill {
@@ -539,7 +554,9 @@
         <span id="write-status" class="text-[#ffe600]">0/0 klaar</span>
       </div>
 
-      <div id="write-tv-area" class="hidden text-center space-y-4 py-8">
+      <div id="write-live-strip" class="flex flex-wrap justify-center gap-2"></div>
+
+      <div id="write-tv-area" class="hidden text-center space-y-4 py-6">
         <p class="font-display text-4xl text-[#ffe600]">KIJK OP JE TELEFOON!</p>
         <p class="text-sm text-purple-100/85 font-bold">Iedereen typt nu zijn/haar antwoorden (of pakt een Safety Quip).</p>
         <div id="write-tv-progress" class="flex flex-wrap justify-center gap-2 pt-2"></div>
@@ -606,6 +623,13 @@
         </button>
       </div>
 
+      <div id="emote-bar" class="flex items-center justify-center gap-2 pt-1">
+        <button type="button" data-emote="😂" class="emote-btn px-3 py-1.5 rounded-xl bg-[#0d061c]/85 border-2 border-[#ffe600] text-xl active:scale-90">😂</button>
+        <button type="button" data-emote="🔥" class="emote-btn px-3 py-1.5 rounded-xl bg-[#0d061c]/85 border-2 border-[#ff2a85] text-xl active:scale-90">🔥</button>
+        <button type="button" data-emote="💀" class="emote-btn px-3 py-1.5 rounded-xl bg-[#0d061c]/85 border-2 border-[#00e5ff] text-xl active:scale-90">💀</button>
+        <button type="button" data-emote="🍻" class="emote-btn px-3 py-1.5 rounded-xl bg-[#0d061c]/85 border-2 border-[#7cff3a] text-xl active:scale-90">🍻</button>
+      </div>
+
       <p id="vote-msg" class="text-xs text-center text-[#ffe600] font-bold">Kies het beste antwoord op jouw telefoon!</p>
       <button id="host-reveal-btn" type="button"
         class="hidden w-full py-3 rounded-2xl bg-[#ffe600] text-[#0d061c] text-base qp-btn">
@@ -617,8 +641,9 @@
     <section id="screen-reveal" class="hidden space-y-5 text-center relative z-10 pop-in">
       <div id="special-badge" class="hidden inline-block px-4 py-1.5 rounded-full font-black tracking-wider text-sm border-2 border-[#0d061c]"></div>
       <h2 id="reveal-winner-text" class="font-display text-4xl text-[#ffe600] drop-shadow-[0_4px_0_#0d061c]"></h2>
+      <p id="drumroll-banner" class="hidden font-display text-2xl text-[#00e5ff] animate-pulse">🥁 DRUMROLL...</p>
 
-      <div id="reveal-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+      <div id="reveal-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left transition-transform duration-150">
         <div id="reveal-card-a" class="qp-answer-bar qp-bar-a p-4 pl-7 space-y-2.5">
           <div class="flex items-center gap-2.5">
             <div id="reveal-a-avatar"></div>
@@ -628,6 +653,7 @@
             </div>
           </div>
           <p id="reveal-a-text" class="text-[#0d061c] font-extrabold text-lg break-words"></p>
+          <p id="reveal-a-roast" class="hidden text-xs font-black text-[#ff2a85] bg-[#ff2a85]/10 border-2 border-[#ff2a85]/40 rounded-xl px-2.5 py-1.5"></p>
           <div class="w-full h-3.5 rounded-full bg-[#0d061c]/15 border-2 border-[#0d061c] overflow-hidden">
             <div id="reveal-a-bar" class="h-full bg-[#00e5ff] vote-bar-fill" style="width: 0%"></div>
           </div>
@@ -642,6 +668,7 @@
             </div>
           </div>
           <p id="reveal-b-text" class="text-[#0d061c] font-extrabold text-lg break-words"></p>
+          <p id="reveal-b-roast" class="hidden text-xs font-black text-[#ff2a85] bg-[#ff2a85]/10 border-2 border-[#ff2a85]/40 rounded-xl px-2.5 py-1.5"></p>
           <div class="w-full h-3.5 rounded-full bg-[#0d061c]/15 border-2 border-[#0d061c] overflow-hidden">
             <div id="reveal-b-bar" class="h-full bg-[#ff2a85] vote-bar-fill" style="width: 0%"></div>
           </div>
@@ -855,101 +882,21 @@
 
     function renderAvatarSVG(avatarId, size = 56, stateClass = "avatar-float", showCrown = false) {
       const shapes = {
-        cyan_grin: `
-          <polygon points="10,20 30,6 54,14 58,40 36,58 14,48" fill="#00e5ff" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
-          <path d="M18 24 Q25 14 31 23 M35 21 Q41 12 46 21" fill="none" stroke="#0d061c" stroke-width="3.5" stroke-linecap="round"/>
-          <path d="M18 32 Q32 52 46 31 Q32 41 18 32 Z" fill="#0d061c"/>
-          <path d="M23 36 Q32 47 41 35 Q32 40 23 36 Z" fill="#fff"/>
-        `,
-        coral_happy: `
-          <polygon points="12,18 30,6 52,12 50,52 30,58 16,52" fill="#ff6b6b" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
-          <circle cx="24" cy="21" r="6" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="24" cy="21" r="2.5" fill="#0d061c"/>
-          <circle cx="38" cy="20" r="6" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="38" cy="20" r="2.5" fill="#0d061c"/>
-          <path d="M20 30 Q32 50 44 29 Z" fill="#0d061c"/>
-          <rect x="26" y="30" width="5" height="6" fill="#fff" rx="1"/>
-          <rect x="33" y="30" width="5" height="6" fill="#fff" rx="1"/>
-        `,
-        lime_grump: `
-          <polygon points="6,24 22,12 46,12 58,28 50,50 22,52 8,42" fill="#7cff3a" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
-          <path d="M18 21 L29 25 L20 26 Z M44 19 L33 25 L44 25 Z" fill="#fff" stroke="#0d061c" stroke-width="2"/>
-          <path d="M16 40 Q32 28 48 42" fill="none" stroke="#0d061c" stroke-width="3.5" stroke-linecap="round"/>
-        `,
-        purple_smirk: `
-          <polygon points="10,12 54,16 50,52 10,50" fill="#8b2fc9" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
-          <path d="M18 20 L29 24 M45 21 L34 25" stroke="#0d061c" stroke-width="3.5" stroke-linecap="round"/>
-          <path d="M18 28 Q24 33 29 28 M34 29 Q40 34 45 29" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-          <path d="M18 39 Q28 49 44 37" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
-          <path d="M18 39 Q28 49 44 37" fill="none" stroke="#0d061c" stroke-width="2" stroke-linecap="round"/>
-        `,
-        orange_goofy: `
-          <polygon points="32,6 56,24 48,52 18,54 8,28" fill="#ff8c24" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
-          <circle cx="25" cy="27" r="6" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="27" cy="26" r="2.5" fill="#0d061c"/>
-          <circle cx="38" cy="24" r="5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="38" cy="25" r="2" fill="#0d061c"/>
-          <path d="M18 37 Q34 48 47 32" fill="none" stroke="#0d061c" stroke-width="3.5" stroke-linecap="round"/>
-          <rect x="36" y="38" width="5" height="6" fill="#fff" stroke="#0d061c" stroke-width="1.5" rx="1"/>
-        `,
-        yellow_tuft: `
-          <polygon points="18,16 26,8 38,14 40,6 46,20 52,24 46,52 16,52 12,30" fill="#ffe600" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
-          <path d="M20 27 Q26 19 31 27 M34 26 Q40 18 45 26" fill="none" stroke="#0d061c" stroke-width="3.5" stroke-linecap="round"/>
-          <path d="M20 35 Q33 52 46 33 Q33 41 20 35 Z" fill="#0d061c"/>
-          <path d="M25 39 Q33 47 41 38 Z" fill="#fff"/>
-        `,
-        blue_laugh: `
-          <polygon points="24,8 42,10 52,28 46,50 22,56 10,36" fill="#3b82f6" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
-          <circle cx="25" cy="21" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="26" cy="21" r="2.2" fill="#0d061c"/>
-          <circle cx="37" cy="20" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="36" cy="21" r="2.2" fill="#0d061c"/>
-          <path d="M18 30 Q33 54 46 27 Q33 41 18 30 Z" fill="#0d061c"/>
-          <path d="M23 34 Q33 47 41 32 Q33 40 23 34 Z" fill="#fff"/>
-        `,
-        teal_derp: `
-          <polygon points="32,6 56,30 32,56 8,32" fill="#14b8a6" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
-          <circle cx="25" cy="24" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="27" cy="22" r="2.2" fill="#0d061c"/>
-          <circle cx="39" cy="22" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="37" cy="24" r="2.2" fill="#0d061c"/>
-          <path d="M22 36 Q30 30 38 36 Q42 44 30 46 Q20 44 22 36 Z" fill="#0d061c"/>
-          <path d="M26 39 Q32 35 35 41 Q30 44 26 39 Z" fill="#5eead4"/>
-        `,
-        pink_wild: `
-          <polygon points="18,12 44,10 56,50 10,48" fill="#f472b6" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
-          <circle cx="26" cy="22" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="26" cy="23" r="2.2" fill="#0d061c"/>
-          <circle cx="39" cy="22" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="39" cy="23" r="2.2" fill="#0d061c"/>
-          <path d="M16 32 Q33 50 48 31 Q46 46 32 46 Q18 46 16 32 Z" fill="#0d061c"/>
-          <path d="M21 35 Q33 44 43 34 L41 39 Q32 44 23 39 Z" fill="#fff"/>
-        `,
-        mint_suspect: `
-          <polygon points="14,10 54,18 46,52 16,52 8,34" fill="#34d399" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
-          <path d="M18 22 Q24 19 30 22 M34 25 L44 25" stroke="#0d061c" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="24" cy="26" r="4.5" fill="#fff" stroke="#0d061c" stroke-width="2"/><circle cx="23" cy="26" r="2" fill="#0d061c"/>
-          <circle cx="39" cy="27" r="3.5" fill="#fff" stroke="#0d061c" stroke-width="2"/><circle cx="38" cy="27" r="1.5" fill="#0d061c"/>
-          <path d="M18 39 Q26 44 34 39 Q40 43 44 38" fill="none" stroke="#0d061c" stroke-width="3" stroke-linecap="round"/>
-        `,
-        gold_cheeky: `
-          <polygon points="28,8 50,18 54,44 32,56 10,44 12,20" fill="#f59e0b" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
-          <path d="M18 23 Q24 18 30 23 M36 23 Q42 18 48 23" fill="none" stroke="#0d061c" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="24" cy="26" r="3.2" fill="#0d061c"/>
-          <circle cx="42" cy="26" r="3.2" fill="#0d061c"/>
-          <path d="M22 36 Q33 49 45 34 Q35 40 22 36 Z" fill="#0d061c"/>
-          <path d="M27 38 Q34 43 40 37 Z" fill="#fff"/>
-        `,
-        indigo_derp: `
-          <polygon points="18,12 46,12 56,52 8,52" fill="#6366f1" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/>
-          <circle cx="25" cy="24" r="6" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="26" cy="25" r="2.2" fill="#0d061c"/>
-          <circle cx="38" cy="25" r="4.8" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="37" cy="24" r="2" fill="#0d061c"/>
-          <path d="M18 33 Q32 52 46 33 Z" fill="#0d061c"/>
-          <rect x="26" y="34" width="5" height="6" fill="#fff" rx="1"/>
-          <rect x="33" y="34" width="5" height="6" fill="#fff" rx="1"/>
-        `
+        cyan_grin: `<polygon points="10,20 30,6 54,14 58,40 36,58 14,48" fill="#00e5ff" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><path d="M18 24 Q25 14 31 23 M35 21 Q41 12 46 21" fill="none" stroke="#0d061c" stroke-width="3.5" stroke-linecap="round"/><path d="M18 32 Q32 52 46 31 Q32 41 18 32 Z" fill="#0d061c"/><path d="M23 36 Q32 47 41 35 Q32 40 23 36 Z" fill="#fff"/>`,
+        coral_happy: `<polygon points="12,18 30,6 52,12 50,52 30,58 16,52" fill="#ff6b6b" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><circle cx="24" cy="21" r="6" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="24" cy="21" r="2.5" fill="#0d061c"/><circle cx="38" cy="20" r="6" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="38" cy="20" r="2.5" fill="#0d061c"/><path d="M20 30 Q32 50 44 29 Z" fill="#0d061c"/><rect x="26" y="30" width="5" height="6" fill="#fff" rx="1"/><rect x="33" y="30" width="5" height="6" fill="#fff" rx="1"/>`,
+        lime_grump: `<polygon points="6,24 22,12 46,12 58,28 50,50 22,52 8,42" fill="#7cff3a" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><path d="M18 21 L29 25 L20 26 Z M44 19 L33 25 L44 25 Z" fill="#fff" stroke="#0d061c" stroke-width="2"/><path d="M16 40 Q32 28 48 42" fill="none" stroke="#0d061c" stroke-width="3.5" stroke-linecap="round"/>`,
+        purple_smirk: `<polygon points="10,12 54,16 50,52 10,50" fill="#8b2fc9" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><path d="M18 20 L29 24 M45 21 L34 25" stroke="#0d061c" stroke-width="3.5" stroke-linecap="round"/><path d="M18 28 Q24 33 29 28 M34 29 Q40 34 45 29" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M18 39 Q28 49 44 37" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M18 39 Q28 49 44 37" fill="none" stroke="#0d061c" stroke-width="2" stroke-linecap="round"/>`,
+        orange_goofy: `<polygon points="32,6 56,24 48,52 18,54 8,28" fill="#ff8c24" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><circle cx="25" cy="27" r="6" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="27" cy="26" r="2.5" fill="#0d061c"/><circle cx="38" cy="24" r="5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="38" cy="25" r="2" fill="#0d061c"/><path d="M18 37 Q34 48 47 32" fill="none" stroke="#0d061c" stroke-width="3.5" stroke-linecap="round"/><rect x="36" y="38" width="5" height="6" fill="#fff" stroke="#0d061c" stroke-width="1.5" rx="1"/>`,
+        yellow_tuft: `<polygon points="18,16 26,8 38,14 40,6 46,20 52,24 46,52 16,52 12,30" fill="#ffe600" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><path d="M20 27 Q26 19 31 27 M34 26 Q40 18 45 26" fill="none" stroke="#0d061c" stroke-width="3.5" stroke-linecap="round"/><path d="M20 35 Q33 52 46 33 Q33 41 20 35 Z" fill="#0d061c"/><path d="M25 39 Q33 47 41 38 Z" fill="#fff"/>`,
+        blue_laugh: `<polygon points="24,8 42,10 52,28 46,50 22,56 10,36" fill="#3b82f6" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><circle cx="25" cy="21" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="26" cy="21" r="2.2" fill="#0d061c"/><circle cx="37" cy="20" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="36" cy="21" r="2.2" fill="#0d061c"/><path d="M18 30 Q33 54 46 27 Q33 41 18 30 Z" fill="#0d061c"/><path d="M23 34 Q33 47 41 32 Q33 40 23 34 Z" fill="#fff"/>`,
+        teal_derp: `<polygon points="32,6 56,30 32,56 8,32" fill="#14b8a6" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><circle cx="25" cy="24" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="27" cy="22" r="2.2" fill="#0d061c"/><circle cx="39" cy="22" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="37" cy="24" r="2.2" fill="#0d061c"/><path d="M22 36 Q30 30 38 36 Q42 44 30 46 Q20 44 22 36 Z" fill="#0d061c"/><path d="M26 39 Q32 35 35 41 Q30 44 26 39 Z" fill="#5eead4"/>`,
+        pink_wild: `<polygon points="18,12 44,10 56,50 10,48" fill="#f472b6" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><circle cx="26" cy="22" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="26" cy="23" r="2.2" fill="#0d061c"/><circle cx="39" cy="22" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="39" cy="23" r="2.2" fill="#0d061c"/><path d="M16 32 Q33 50 48 31 Q46 46 32 46 Q18 46 16 32 Z" fill="#0d061c"/><path d="M21 35 Q33 44 43 34 L41 39 Q32 44 23 39 Z" fill="#fff"/>`,
+        mint_suspect: `<polygon points="14,10 54,18 46,52 16,52 8,34" fill="#34d399" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><path d="M18 22 Q24 19 30 22 M34 25 L44 25" stroke="#0d061c" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="26" r="4.5" fill="#fff" stroke="#0d061c" stroke-width="2"/><circle cx="23" cy="26" r="2" fill="#0d061c"/><circle cx="39" cy="27" r="3.5" fill="#fff" stroke="#0d061c" stroke-width="2"/><circle cx="38" cy="27" r="1.5" fill="#0d061c"/><path d="M18 39 Q26 44 34 39 Q40 43 44 38" fill="none" stroke="#0d061c" stroke-width="3" stroke-linecap="round"/>`,
+        gold_cheeky: `<polygon points="28,8 50,18 54,44 32,56 10,44 12,20" fill="#f59e0b" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><path d="M18 23 Q24 18 30 23 M36 23 Q42 18 48 23" fill="none" stroke="#0d061c" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="26" r="3.2" fill="#0d061c"/><circle cx="42" cy="26" r="3.2" fill="#0d061c"/><path d="M22 36 Q33 49 45 34 Q35 40 22 36 Z" fill="#0d061c"/><path d="M27 38 Q34 43 40 37 Z" fill="#fff"/>`,
+        indigo_derp: `<polygon points="18,12 46,12 56,52 8,52" fill="#6366f1" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><circle cx="25" cy="24" r="6" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="26" cy="25" r="2.2" fill="#0d061c"/><circle cx="38" cy="25" r="4.8" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="37" cy="24" r="2" fill="#0d061c"/><path d="M18 33 Q32 52 46 33 Z" fill="#0d061c"/><rect x="26" y="34" width="5" height="6" fill="#fff" rx="1"/><rect x="33" y="34" width="5" height="6" fill="#fff" rx="1"/>`
       };
-
-      const winCrown = showCrown
-        ? `<path d="M16 14 L22 2 L32 11 L42 2 L48 14 Z" fill="#ffe600" stroke="#0d061c" stroke-width="3" stroke-linejoin="round"/>`
-        : "";
-
-      return `
-        <svg width="${size}" height="${size}" viewBox="0 0 64 64" class="${stateClass} shrink-0 select-none">
-          ${winCrown}
-          ${shapes[avatarId] || shapes.cyan_grin}
-        </svg>
-      `;
+      const winCrown = showCrown ? `<path d="M16 14 L22 2 L32 11 L42 2 L48 14 Z" fill="#ffe600" stroke="#0d061c" stroke-width="3" stroke-linejoin="round"/>` : "";
+      return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" class="${stateClass} shrink-0 select-none">${winCrown}${shapes[avatarId] || shapes.cyan_grin}</svg>`;
     }
 
     function initOrbitWheel() {
@@ -957,9 +904,7 @@
       if (!ring) return;
       ring.innerHTML = AVATARS.map((av, idx) => `
         <div class="orbit-item" style="--i:${idx}">
-          <div class="orbit-char">
-            ${renderAvatarSVG(av.id, 48, "", false)}
-          </div>
+          <div class="orbit-char">${renderAvatarSVG(av.id, 48, "", false)}</div>
         </div>
       `).join("");
     }
@@ -992,19 +937,7 @@
       "Een slechte safe word tijdens een gezellige avond.",
       "Wat de buurman hoort als de muren te dun zijn.",
       "Iets dat je na drie biertjes altijd een goed idee vindt, maar de volgende ochtend niet.",
-      "De slechtste smoes als je betrapt wordt op het stelen van een bitterbal.",
-      "Welke ex zou je nú nog durven bellen voor een broodje kroket?",
-      "De meest onsmakelijke bijnaam voor een nieuwe vlam.",
-      "Wat zeg je als je per ongeluk een spicy foto naar de familie-app stuurt?",
-      "De slechtste zin om te fluisteren tijdens een massage.",
-      "Wat is het meest gênante geluid dat uit jouw slaapkamer kan komen?",
-      "Een slechte tactiek om het ijs te breken in bed.",
-      "Welke taak in huis klinkt als een 18+-grap maar dat totaal niet is?",
-      "Wat verzwijg je altijd over je laatste vrijgezellenfeest of festival?",
-      "De meest ongemakkelijke 'ik heb het koud'-smoes ooit.",
-      "Wat doet iemand die beweert 'heel ervaren' te zijn, maar het niet is?",
-      "De slechtste plek om een one-night-stand tegen te komen op zondagochtend.",
-      "Welke zin maakt een normale boodschappenlijst direct 18+?"
+      "De slechtste smoes als je betrapt wordt op het stelen van een bitterbal."
     ];
 
     const TRIPLE_PROMPTS = [
@@ -1044,6 +977,13 @@
       "Geen commentaar, eerst bier.",
       "Counting to 68.",
       "Touch my butt."
+    ];
+
+    const ZERO_VOTE_ROASTS = [
+      "HAHAHA de lul — Atje Atje Atje Atje",
+      "Nul stemmen. HAHAHA de lul — Atje Atje Atje Atje",
+      "Zelfs de barman draaide zich om. HAHAHA de lul — Atje Atje Atje Atje",
+      "Dit was pijnlijk. HAHAHA de lul — Atje Atje Atje Atje"
     ];
 
     const CUTSCENE_SCRIPTS = {
@@ -1088,11 +1028,16 @@
       isTVHost: false,
       autoReveal: true,
       roomRef: null,
+      reactionsAttached: false,
+      lastEmoteSent: 0,
+      seenEmoteIds: new Set(),
+      lastTypingPush: 0,
       currentRoom: null,
       spicyMode: true,
       timerInterval: null,
       losInterval: null,
       cutsceneTimer: null,
+      drumrollTimer: null,
       localSceneIdx: 0,
       lastRenderedPhaseKey: "",
       lastRevealKey: "",
@@ -1112,6 +1057,57 @@
       ALL_SCREENS.forEach(s => $(s).classList.add("hidden"));
       $(id).classList.remove("hidden");
       document.body.classList.toggle("is-home", id === "screen-home");
+    }
+
+    function spawnFloatingEmote(emoji) {
+      const el = document.createElement("div");
+      el.className = "emote-float";
+      el.textContent = emoji;
+      el.style.left = `${15 + Math.random() * 70}vw`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1750);
+    }
+
+    function attachReactionListener() {
+      if (!state.roomRef || state.reactionsAttached) return;
+      state.reactionsAttached = true;
+      state.roomRef.child("reactions").limitToLast(25).on("child_added", (snap) => {
+        const val = snap.val();
+        if (!val || state.seenEmoteIds.has(snap.key)) return;
+        state.seenEmoteIds.add(snap.key);
+        if (Date.now() - (val.ts || 0) < 6000) spawnFloatingEmote(val.emoji);
+      });
+    }
+
+    function pushTypingStatus(isTyping) {
+      if (!state.roomRef || state.isTVHost || !state.currentRoom?.players?.[uid]) return;
+      const now = Date.now();
+      if (now - state.lastTypingPush < 900) return;
+      state.lastTypingPush = now;
+      state.roomRef.child(`players/${uid}/typing`).set(!!isTyping);
+    }
+
+    function playDrumroll(onDone) {
+      clearTimeout(state.drumrollTimer);
+      const banner = $("drumroll-banner");
+      const cards = $("reveal-cards");
+      banner.classList.remove("hidden");
+      $("reveal-a-bar").style.width = "0%";
+      $("reveal-b-bar").style.width = "0%";
+
+      const steps = 10;
+      for (let i = 0; i < steps; i++) {
+        setTimeout(() => {
+          SFX.click();
+          cards.classList.toggle("scale-[1.02]", i % 2 === 0);
+        }, i * 130);
+      }
+
+      state.drumrollTimer = setTimeout(() => {
+        banner.classList.add("hidden");
+        cards.classList.remove("scale-[1.02]");
+        onDone();
+      }, steps * 130 + 120);
     }
 
     function renderLobbyQR(code) {
@@ -1251,7 +1247,10 @@
       clearInterval(state.timerInterval);
       clearInterval(state.losInterval);
       clearInterval(state.cutsceneTimer);
+      clearTimeout(state.drumrollTimer);
       if (state.roomRef) state.roomRef.off();
+      state.reactionsAttached = false;
+      state.seenEmoteIds.clear();
       state.roomCode = null;
       state.isHost = false;
       state.isTVHost = false;
@@ -1330,6 +1329,16 @@
       updateCustomPromptsCounter(parseLines(initialSavedText));
     }
 
+    document.querySelectorAll(".emote-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!state.roomRef || Date.now() - state.lastEmoteSent < 900) return;
+        state.lastEmoteSent = Date.now();
+        SFX.click();
+        const id = "e_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
+        state.roomRef.child("reactions/" + id).set({ emoji: btn.dataset.emote, ts: Date.now() });
+      });
+    });
+
     function renderCutscene(roundNum, sceneIdx) {
       const scenes = CUTSCENE_SCRIPTS[roundNum] || CUTSCENE_SCRIPTS[1];
       const idx = Math.max(0, Math.min(sceneIdx, scenes.length - 1));
@@ -1370,9 +1379,7 @@
     function prepareRoundWithCutscene(roundNum, playersObj, isSpicy, customPrompts = []) {
       const pIds = shuffle(Object.keys(playersObj || {}));
       const isTriple = roundNum === 3;
-      const basePool = isTriple
-        ? TRIPLE_PROMPTS
-        : (isSpicy ? [...PROMPTS_SPICY, ...PROMPTS_NORMAL] : [...PROMPTS_NORMAL]);
+      const basePool = isTriple ? TRIPLE_PROMPTS : (isSpicy ? [...PROMPTS_SPICY, ...PROMPTS_NORMAL] : [...PROMPTS_NORMAL]);
       const combinedPool = (!isTriple && customPrompts.length) ? [...customPrompts, ...basePool] : basePool;
       const matchesNeeded = Math.max(1, pIds.length === 2 ? 1 : pIds.length);
       const pool = pickFreshPool(combinedPool, matchesNeeded);
@@ -1388,18 +1395,12 @@
         if (aId === bId) continue;
         const prompt = pool[i % pool.length];
         const matchIndex = matches.length;
-        matches.push({
-          prompt, isTriple, aId, bId, aText: "", bText: "",
-          aSafety: false, bSafety: false, votes: {}, scored: false
-        });
+        matches.push({ prompt, isTriple, aId, bId, aText: "", bText: "", aSafety: false, bSafety: false, votes: {}, scored: false });
         promptAssignments[aId].push({ matchIndex, slot: "a", prompt, isTriple });
         promptAssignments[bId].push({ matchIndex, slot: "b", prompt, isTriple });
       }
 
-      state.roomRef.update({
-        phase: "cutscene", round: roundNum, matchIdx: 0,
-        matches, promptAssignments, deadline: null
-      });
+      state.roomRef.update({ phase: "cutscene", round: roundNum, matchIdx: 0, matches, promptAssignments, deadline: null });
     }
 
     function prepareLastLashWithCutscene(playersObj, isSpicy) {
@@ -1407,17 +1408,12 @@
       const prompt = pool[0] + (isSpicy ? " (18+)" : "");
       const submissions = {};
       Object.keys(playersObj || {}).forEach(id => { submissions[id] = ""; });
-      state.roomRef.update({
-        phase: "cutscene", round: 4, lashPrompt: prompt,
-        lashSubmissions: submissions, lashVotes: {}, lashScored: false, deadline: null
-      });
+      state.roomRef.update({ phase: "cutscene", round: 4, lashPrompt: prompt, lashSubmissions: submissions, lashVotes: {}, lashScored: false, deadline: null });
     }
 
     function pickLOSCategory(room) {
       const customCats = parseLines($("custom-categories-input")?.value || "");
-      const base = room.spicy
-        ? [...customCats, ...LOS_CATEGORIES_SPICY, ...LOS_CATEGORIES_NORMAL]
-        : [...customCats, ...LOS_CATEGORIES_NORMAL];
+      const base = room.spicy ? [...customCats, ...LOS_CATEGORIES_SPICY, ...LOS_CATEGORIES_NORMAL] : [...customCats, ...LOS_CATEGORIES_NORMAL];
       return base[Math.floor(Math.random() * base.length)] || "Automerken";
     }
 
@@ -1454,7 +1450,7 @@
 
       const updates = {
         [`players/${targetPid}/alive`]: false,
-        losLastEvent: `${players[targetPid]?.name || "Speler"} is AF (${reason})!`
+        losLastEvent: `${players[targetPid]?.name || "Speler"} is AF (${reason})! HAHAHA de lul — Atje Atje Atje Atje`
       };
 
       if (aliveIds.length === 1) {
@@ -1518,20 +1514,11 @@
         const votesObj = m.votes || {};
         const aVotes = Object.values(votesObj).filter(v => v === "a").length;
         const bVotes = Object.values(votesObj).filter(v => v === "b").length;
-        if (m.aText && aVotes > bestVotes) {
-          bestVotes = aVotes;
-          bestQuote = { text: m.aText, author: players[m.aId]?.name || "Speler" };
-        }
-        if (m.bText && bVotes > bestVotes) {
-          bestVotes = bVotes;
-          bestQuote = { text: m.bText, author: players[m.bId]?.name || "Speler" };
-        }
+        if (m.aText && aVotes > bestVotes) { bestVotes = aVotes; bestQuote = { text: m.aText, author: players[m.aId]?.name || "Speler" }; }
+        if (m.bText && bVotes > bestVotes) { bestVotes = bVotes; bestQuote = { text: m.bText, author: players[m.bId]?.name || "Speler" }; }
         if (m.aSafety) safetyCounts[m.aId] = (safetyCounts[m.aId] || 0) + 1;
         if (m.bSafety) safetyCounts[m.bId] = (safetyCounts[m.bId] || 0) + 1;
-        if (m.isJinx) {
-          jinxCounts[m.aId] = (jinxCounts[m.aId] || 0) + 1;
-          jinxCounts[m.bId] = (jinxCounts[m.bId] || 0) + 1;
-        }
+        if (m.isJinx) { jinxCounts[m.aId] = (jinxCounts[m.aId] || 0) + 1; jinxCounts[m.bId] = (jinxCounts[m.bId] || 0) + 1; }
       });
 
       const topCountEntry = (map) => {
@@ -1549,6 +1536,7 @@
     }
 
     function listenRoom() {
+      attachReactionListener();
       state.roomRef.on("value", (snap) => {
         const data = snap.val();
         if (!data) return;
@@ -1576,6 +1564,7 @@
       const card = document.querySelector(`[data-safety-card="${cardIdx}"]`);
       if (!card) return;
       card.querySelectorAll(".quiplash-input").forEach(inp => { inp.value = randomSafetyQuip(); });
+      pushTypingStatus(true);
     }
     window.applySafetyToCard = applySafetyToCard;
 
@@ -1648,7 +1637,7 @@
       const customPrompts = parseLines($("custom-prompts-input").value);
       updateCustomPromptsCounter(customPrompts);
 
-      const initialPlayers = isTV ? {} : { [uid]: { name, avatar: state.selectedAvatar, score: 0, alive: true } };
+      const initialPlayers = isTV ? {} : { [uid]: { name, avatar: state.selectedAvatar, score: 0, alive: true, typing: false } };
       try {
         await state.roomRef.set({
           code: state.roomCode, hostId: uid, gameMode: state.selectedGameMode,
@@ -1688,7 +1677,7 @@
         state.roomCode = code;
         state.roomRef = db.ref("rooms/" + code);
         setMyBadge(name, state.selectedAvatar, false);
-        await state.roomRef.child("players/" + uid).set({ name, avatar: state.selectedAvatar, score: 0, alive: true });
+        await state.roomRef.child("players/" + uid).set({ name, avatar: state.selectedAvatar, score: 0, alive: true, typing: false });
         listenRoom();
       } catch (e) {
         showError("Firebase-fout bij joinen.");
@@ -1833,6 +1822,7 @@
         state.usedSafetyIndices.add(idx);
         card.querySelectorAll(".quiplash-input").forEach(inp => { inp.value = randomSafetyQuip(); });
       });
+      pushTypingStatus(true);
     });
 
     $("submit-answers-btn").addEventListener("click", async () => {
@@ -1840,6 +1830,7 @@
       state.submitting = true;
       SFX.lock();
       try {
+        await state.roomRef.child(`players/${uid}/typing`).set(false);
         if (state.currentRoom.phase === "lash-write") {
           const val = ($("lash-input")?.value || "").trim() || randomSafetyQuip();
           await state.roomRef.child(`lashSubmissions/${uid}`).set(val);
@@ -1921,7 +1912,7 @@
       else {
         const reset = {};
         Object.entries(state.currentRoom.players || {}).forEach(([id, p]) => {
-          reset[id] = { name: p.name, avatar: p.avatar || "cyan_grin", score: 0, alive: true };
+          reset[id] = { name: p.name, avatar: p.avatar || "cyan_grin", score: 0, alive: true, typing: false };
         });
         state.roomRef.update({ players: reset, round: 1, phase: "lobby" });
       }
@@ -2041,18 +2032,21 @@
         $("write-status").textContent = `${filled}/${matches.length * 2} ingevuld`;
         $("host-skip-write-btn").classList.toggle("hidden", !state.isHost);
 
+        $("write-live-strip").innerHTML = playersArr.map(([pid, p]) => {
+          const pPrompts = data.promptAssignments?.[pid] || [];
+          const done = pPrompts.length > 0 && pPrompts.every(pr => {
+            const m = matches[pr.matchIndex];
+            return m && (pr.slot === "a" ? !!m.aText : !!m.bText);
+          });
+          const label = done ? "✓ Klaar" : p.typing ? "✍️ Aan het typen..." : "… Wacht";
+          return `<span class="px-3 py-1 rounded-full text-xs font-black border-2 ${done ? "bg-[#7cff3a] border-[#0d061c] text-[#0d061c]" : p.typing ? "bg-[#ffe600] border-[#0d061c] text-[#0d061c]" : "bg-[#0d061c]/80 border-white/25 text-white"}">${escapeHtml(p.name)} · ${label}</span>`;
+        }).join("");
+
         if (state.isTVHost) {
           $("write-tv-area").classList.remove("hidden");
           $("write-form-area").classList.add("hidden");
           $("write-done-area").classList.add("hidden");
-          $("write-tv-progress").innerHTML = playersArr.map(([pid, p]) => {
-            const pPrompts = data.promptAssignments?.[pid] || [];
-            const done = pPrompts.length > 0 && pPrompts.every(pr => {
-              const m = matches[pr.matchIndex];
-              return m && (pr.slot === "a" ? !!m.aText : !!m.bText);
-            });
-            return `<span class="px-3 py-1 rounded-full text-xs font-black border-2 ${done ? "bg-[#7cff3a] border-[#0d061c] text-[#0d061c]" : "bg-[#0d061c]/80 border-white/25 text-white"}">${escapeHtml(p.name)} ${done ? "✓" : "…"}</span>`;
-          }).join("");
+          $("write-tv-progress").innerHTML = $("write-live-strip").innerHTML;
           showScreen("screen-write");
           return;
         }
@@ -2097,6 +2091,10 @@
                 }
               </div>
             `).join("");
+
+            document.querySelectorAll(".quiplash-input").forEach(inp => {
+              inp.addEventListener("input", () => pushTypingStatus(true));
+            });
           }
         }
         showScreen("screen-write");
@@ -2110,14 +2108,17 @@
         $("write-status").textContent = `${Object.values(subs).filter(Boolean).length}/${playersArr.length} klaar`;
         $("host-skip-write-btn").classList.toggle("hidden", !state.isHost);
 
+        $("write-live-strip").innerHTML = playersArr.map(([pid, p]) => {
+          const done = !!subs[pid];
+          const label = done ? "✓ Klaar" : p.typing ? "✍️ Aan het typen..." : "… Wacht";
+          return `<span class="px-3 py-1 rounded-full text-xs font-black border-2 ${done ? "bg-[#7cff3a] border-[#0d061c] text-[#0d061c]" : p.typing ? "bg-[#ffe600] border-[#0d061c] text-[#0d061c]" : "bg-[#0d061c]/80 border-white/25 text-white"}">${escapeHtml(p.name)} · ${label}</span>`;
+        }).join("");
+
         if (state.isTVHost) {
           $("write-tv-area").classList.remove("hidden");
           $("write-form-area").classList.add("hidden");
           $("write-done-area").classList.add("hidden");
-          $("write-tv-progress").innerHTML = playersArr.map(([pid, p]) => {
-            const done = !!subs[pid];
-            return `<span class="px-3 py-1 rounded-full text-xs font-black border-2 ${done ? "bg-[#7cff3a] border-[#0d061c] text-[#0d061c]" : "bg-[#0d061c]/80 border-white/25 text-white"}">${escapeHtml(p.name)} ${done ? "✓" : "…"}</span>`;
-          }).join("");
+          $("write-tv-progress").innerHTML = $("write-live-strip").innerHTML;
           showScreen("screen-write");
           return;
         }
@@ -2146,6 +2147,7 @@
                   class="quiplash-input w-full bg-[#fff9e6] border-3 border-[#0d061c] rounded-xl px-3.5 py-2.5 text-[#0d061c] font-bold text-sm focus:outline-none" />
               </div>
             `;
+            $("lash-input")?.addEventListener("input", () => pushTypingStatus(true));
           }
         }
         showScreen("screen-write");
@@ -2219,10 +2221,20 @@
         $("reveal-b-text").textContent = m.bText || "(leeg)";
         $("reveal-b-meta").textContent = `${bVotes} stem(men) · +${m.bPts || 0} pt`;
 
-        requestAnimationFrame(() => {
-          $("reveal-a-bar").style.width = `${totalVotes ? Math.round((aVotes / totalVotes) * 100) : 0}%`;
-          $("reveal-b-bar").style.width = `${totalVotes ? Math.round((bVotes / totalVotes) * 100) : 0}%`;
-        });
+        const roastA = $("reveal-a-roast");
+        const roastB = $("reveal-b-roast");
+        if (!isJinx && totalVotes > 0 && aVotes === 0) {
+          roastA.textContent = ZERO_VOTE_ROASTS[data.matchIdx % ZERO_VOTE_ROASTS.length];
+          roastA.classList.remove("hidden");
+        } else {
+          roastA.classList.add("hidden");
+        }
+        if (!isJinx && totalVotes > 0 && bVotes === 0) {
+          roastB.textContent = ZERO_VOTE_ROASTS[(data.matchIdx + 1) % ZERO_VOTE_ROASTS.length];
+          roastB.classList.remove("hidden");
+        } else {
+          roastB.classList.add("hidden");
+        }
 
         $("reveal-cards").classList.toggle("shake-jinx", isJinx);
         $("reveal-card-a").classList.toggle("ring-4", aWins);
@@ -2233,9 +2245,15 @@
         const revealKey = `reveal-${data.round}-${data.matchIdx}`;
         if (state.lastRevealKey !== revealKey) {
           state.lastRevealKey = revealKey;
-          if (isJinx) SFX.jinx();
-          else if (isQuiplash) { SFX.quiplash(); launchConfetti(75); }
-          else if (aWins || bWins) { SFX.win(); launchConfetti(38); }
+          playDrumroll(() => {
+            requestAnimationFrame(() => {
+              $("reveal-a-bar").style.width = `${totalVotes ? Math.round((aVotes / totalVotes) * 100) : 0}%`;
+              $("reveal-b-bar").style.width = `${totalVotes ? Math.round((bVotes / totalVotes) * 100) : 0}%`;
+            });
+            if (isJinx) SFX.jinx();
+            else if (isQuiplash) { SFX.quiplash(); launchConfetti(75); }
+            else if (aWins || bWins) { SFX.win(); launchConfetti(38); }
+          });
         }
 
         $("host-next-match-btn").classList.toggle("hidden", !state.isHost);
