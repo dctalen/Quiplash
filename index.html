@@ -32,7 +32,7 @@
       overflow-x: hidden;
     }
 
-    /* Draaiende achtergrond-cirkel met vliegende poppetjes */
+    /* === Draaiend podiumwiel + 12 rechtopstaande poppetjes in een cirkel === */
     #bg-spinner-stage {
       position: fixed;
       inset: 0;
@@ -44,45 +44,71 @@
       z-index: 0;
     }
 
-    .bg-wheel {
-      position: relative;
-      width: min(115vmax, 980px);
-      height: min(115vmax, 980px);
-      border-radius: 9999px;
+    .wheel-rays {
+      position: absolute;
+      width: 120vmax;
+      height: 120vmax;
+      border-radius: 50%;
       background: repeating-conic-gradient(
         from 0deg,
-        rgba(255, 230, 0, 0.09) 0deg 15deg,
-        rgba(255, 42, 133, 0.08) 15deg 30deg,
-        rgba(0, 229, 255, 0.07) 30deg 45deg,
-        rgba(18, 6, 44, 0.22) 45deg 60deg
+        rgba(255, 230, 0, 0.08) 0deg 15deg,
+        rgba(255, 42, 133, 0.07) 15deg 30deg,
+        rgba(0, 229, 255, 0.06) 30deg 45deg,
+        transparent 45deg 60deg
       );
-      border: 3px dashed rgba(255, 230, 0, 0.22);
-      animation: wheelSpin 34s linear infinite;
+      animation: wheelSpin 40s linear infinite;
     }
 
-    .flyer-orbit {
+    .wheel-ring {
       position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 0;
-      height: 0;
-      transform: rotate(var(--angle)) translateY(calc(var(--radius) * -1));
+      width: min(86vw, 760px);
+      height: min(86vw, 760px);
+      border-radius: 50%;
+      border: 6px solid rgba(255, 230, 0, 0.32);
+      box-shadow:
+        0 0 50px rgba(255, 42, 133, 0.28),
+        inset 0 0 50px rgba(0, 229, 255, 0.2);
     }
 
-    .flyer-bob {
-      transform: translate(-50%, -50%) rotate(calc(var(--angle) * -1));
-      animation: flyerSpin 5.5s ease-in-out infinite alternate;
-      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
-      opacity: 0.72;
+    .orbit-ring {
+      position: absolute;
+      width: min(86vw, 760px);
+      height: min(86vw, 760px);
+      animation: wheelSpin 28s linear infinite;
+    }
+
+    .orbit-item {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      --radius: min(43vw, 380px);
+      transform:
+        rotate(calc(var(--i) * 30deg))
+        translateX(var(--radius))
+        rotate(calc(var(--i) * -30deg));
+      margin: -34px 0 0 -34px;
+    }
+
+    .orbit-char {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(22, 8, 54, 0.92);
+      border: 3px solid var(--qp-yellow);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+      animation: counterSpin 28s linear infinite;
     }
 
     @keyframes wheelSpin {
       from { transform: rotate(0deg); }
       to   { transform: rotate(360deg); }
     }
-    @keyframes flyerSpin {
-      0%   { transform: translate(-50%, -50%) rotate(-18deg) scale(0.92); }
-      100% { transform: translate(-50%, -50%) rotate(18deg) scale(1.08); }
+    @keyframes counterSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(-360deg); }
     }
 
     .font-display {
@@ -91,11 +117,11 @@
     }
 
     .qp-panel {
-      background: linear-gradient(180deg, rgba(35, 11, 82, 0.94) 0%, rgba(18, 6, 44, 0.97) 100%);
+      background: linear-gradient(180deg, rgba(35, 11, 82, 0.92) 0%, rgba(18, 6, 44, 0.95) 100%);
       border: 4px solid var(--qp-yellow);
       box-shadow:
         0 10px 0 var(--qp-ink),
-        0 0 60px rgba(255, 42, 133, 0.25);
+        0 0 60px rgba(255, 42, 133, 0.28);
       backdrop-filter: blur(8px);
     }
 
@@ -243,9 +269,11 @@
 </head>
 <body class="flex flex-col items-center justify-center p-3 sm:p-6">
 
-  <!-- Draaiende achtergrond met vliegende poppetjes -->
+  <!-- Draaiend podiumwiel met 12 poppetjes op de achtergrond -->
   <div id="bg-spinner-stage" aria-hidden="true">
-    <div id="bg-wheel" class="bg-wheel"></div>
+    <div class="wheel-rays"></div>
+    <div class="wheel-ring"></div>
+    <div id="orbit-ring" class="orbit-ring"></div>
   </div>
 
   <div id="confetti-layer"></div>
@@ -683,23 +711,19 @@
       `;
     }
 
-    function initFlyingAvatarsWheel() {
-      const wheel = document.getElementById("bg-wheel");
-      if (!wheel) return;
-      wheel.innerHTML = AVATARS.map((av, idx) => {
-        const angle = idx * (360 / AVATARS.length);
-        const radius = idx % 2 === 0 ? 330 : 235;
-        const size = idx % 2 === 0 ? 68 : 54;
-        return `
-          <div class="flyer-orbit" style="--angle:${angle}deg; --radius:${radius}px;">
-            <div class="flyer-bob" style="animation-delay:${-idx * 0.45}s;">
-              ${renderAvatarSVG(av.id, size, "", idx % 4 === 0)}
-            </div>
+    // Vul de draaiende ring met de 12 poppetjes (die rechtop blijven staan)
+    function initOrbitWheel() {
+      const ring = document.getElementById("orbit-ring");
+      if (!ring) return;
+      ring.innerHTML = AVATARS.map((av, idx) => `
+        <div class="orbit-item" style="--i:${idx}">
+          <div class="orbit-char">
+            ${renderAvatarSVG(av.id, 48, "", false)}
           </div>
-        `;
-      }).join("");
+        </div>
+      `).join("");
     }
-    initFlyingAvatarsWheel();
+    initOrbitWheel();
 
     const PROMPTS_NORMAL = [
       "De slechtste openingszin die je ooit in een kroeg kunt gebruiken.",
