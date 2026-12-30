@@ -136,15 +136,10 @@
     }
 
     body:not(.is-home) .qp-panel {
-      background: transparent;
-      border: none;
-      box-shadow: none;
-      backdrop-filter: none;
+      background: rgba(18, 6, 44, 0.92);
+      border: 3px solid rgba(255, 230, 0, 0.45);
+      box-shadow: 0 10px 0 var(--qp-ink);
       max-width: 56rem;
-    }
-
-    body:not(.is-home) .spotlight-beam {
-      opacity: 0.25;
     }
 
     .qp-logo {
@@ -196,16 +191,6 @@
     .qp-bar-a::before { background: var(--qp-cyan); }
     .qp-bar-b::before { background: var(--qp-pink); }
 
-    button.qp-answer-bar:hover:not(:disabled) {
-      transform: translateY(-3px) scale(1.01);
-      box-shadow: 0 10px 0 var(--qp-ink);
-      background: #ffffff;
-    }
-    button.qp-answer-bar:active:not(:disabled) {
-      transform: translateY(3px);
-      box-shadow: 0 3px 0 var(--qp-ink);
-    }
-
     .qp-prompt-banner {
       background: var(--qp-yellow);
       color: var(--qp-ink);
@@ -237,23 +222,6 @@
       color: #d90429;
     }
 
-    .spotlight-beam {
-      position: absolute;
-      top: -80px;
-      width: 190px;
-      height: 360px;
-      background: linear-gradient(180deg, rgba(255, 230, 0, 0.22) 0%, rgba(255, 230, 0, 0) 100%);
-      clip-path: polygon(35% 0%, 65% 0%, 100% 100%, 0% 100%);
-      pointer-events: none;
-      animation: beamSwing 4.5s ease-in-out infinite alternate;
-    }
-    .spotlight-left  { left: 6%; }
-    .spotlight-right { right: 6%; animation-delay: -2.2s; }
-
-    @keyframes beamSwing {
-      0%   { transform: rotate(-10deg); opacity: 0.5; }
-      100% { transform: rotate(10deg);  opacity: 0.9; }
-    }
     @keyframes floaty {
       0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
       50%      { transform: translateY(-8px) rotate(1.5deg); }
@@ -264,13 +232,6 @@
       55%      { transform: translateY(-10px) scale(1.06) rotate(7deg); }
       80%      { transform: translateY(-18px) scale(1.09) rotate(-3deg); }
     }
-    @keyframes shakeJinx {
-      0%, 100% { transform: translateX(0); }
-      20%      { transform: translateX(-10px) rotate(-2deg); }
-      40%      { transform: translateX(10px) rotate(2deg); }
-      60%      { transform: translateX(-8px) rotate(-1deg); }
-      80%      { transform: translateX(8px) rotate(1deg); }
-    }
     @keyframes confettiFall {
       0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
       100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
@@ -280,21 +241,10 @@
       70%  { transform: scale(1.06); opacity: 1; }
       100% { transform: scale(1); opacity: 1; }
     }
-    @keyframes vsPulse {
-      0%, 100% { transform: scale(1) rotate(-6deg); }
-      50%      { transform: scale(1.16) rotate(6deg); }
-    }
-    @keyframes emoteFloatUp {
-      0%   { transform: translateY(0) scale(0.7) rotate(-8deg); opacity: 0; }
-      20%  { opacity: 1; transform: translateY(-24px) scale(1.15) rotate(8deg); }
-      100% { transform: translateY(-190px) scale(0.95) rotate(-6deg); opacity: 0; }
-    }
 
     .avatar-float { animation: floaty 2.8s ease-in-out infinite; }
     .avatar-win   { animation: winJump 0.95s ease-in-out infinite; }
-    .shake-jinx   { animation: shakeJinx 0.55s ease-in-out 2; }
     .pop-in       { animation: popIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .vs-pulse     { animation: vsPulse 1.15s ease-in-out infinite; }
 
     .confetti-piece {
       position: fixed;
@@ -303,20 +253,6 @@
       pointer-events: none;
       border-radius: 3px;
       animation: confettiFall linear forwards;
-    }
-
-    .emote-float {
-      position: fixed;
-      bottom: 14vh;
-      z-index: 70;
-      font-size: 2.35rem;
-      pointer-events: none;
-      animation: emoteFloatUp 1.7s ease-out forwards;
-      filter: drop-shadow(0 6px 0 #0d061c);
-    }
-
-    .vote-bar-fill {
-      transition: width 0.75s cubic-bezier(0.22, 1, 0.36, 1);
     }
   </style>
 </head>
@@ -331,8 +267,6 @@
   <div id="confetti-layer"></div>
 
   <div class="w-full max-w-2xl qp-panel rounded-[2rem] p-4 sm:p-8 space-y-6 relative overflow-hidden z-10">
-    <div class="spotlight-beam spotlight-left"></div>
-    <div class="spotlight-beam spotlight-right"></div>
 
     <!-- Top Bar -->
     <div class="flex flex-wrap items-center justify-between gap-2 relative z-20">
@@ -350,9 +284,6 @@
         </button>
         <button id="open-cards-home-btn" type="button" class="shrink-0 whitespace-nowrap text-xs px-2.5 py-1 rounded-full bg-[#00e5ff] text-[#0d061c] font-black border-2 border-[#0d061c]">
           🚌 Kaarten
-        </button>
-        <button id="replay-intro-btn" type="button" class="hidden shrink-0 whitespace-nowrap text-xs px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-[#ffe600] font-bold">
-          ▶ Filmpje
         </button>
         <button id="leave-room-btn" type="button" class="hidden shrink-0 whitespace-nowrap text-xs px-2.5 py-1 rounded-full bg-[#ff2a85]/40 hover:bg-[#ff2a85]/60 border border-[#ff2a85] text-white font-bold">
           Verlaat
@@ -428,12 +359,6 @@
         NIEUWE KAMER MAKEN (HOST)
       </button>
 
-      <div class="flex items-center gap-3 text-[#ffe600]/80 text-xs uppercase font-black">
-        <div class="flex-1 h-0.5 bg-white/20"></div>
-        of meedoen als speler
-        <div class="flex-1 h-0.5 bg-white/20"></div>
-      </div>
-
       <div class="flex gap-2">
         <input id="join-code-input" type="text" placeholder="CODE" maxlength="4"
           class="flex-1 bg-[#fff9e6] text-[#0d061c] border-4 border-[#0d061c] rounded-2xl px-4 py-3 uppercase tracking-widest font-mono font-black text-center placeholder-slate-500 focus:outline-none focus:ring-4 focus:ring-[#ff2a85]" />
@@ -457,7 +382,7 @@
                 Kopieer
               </button>
             </div>
-            <p id="lobby-rules-desc" class="text-xs font-bold">2 t/m 12 spelers · Ronde 1 → Ronde 2 (2x) → Thriplash (3x) → Last Lash.</p>
+            <p class="text-xs font-bold">2 t/m 12 spelers · Ronde 1 → Ronde 2 (2x) → Thriplash (3x).</p>
           </div>
           <div class="bg-white p-2 rounded-2xl border-3 border-[#0d061c] shrink-0 flex flex-col items-center">
             <div id="lobby-qr" class="w-[104px] h-[104px] flex items-center justify-center"></div>
@@ -481,7 +406,7 @@
           <button id="toggle-drink-mode" type="button" class="py-3 px-3 rounded-2xl bg-[#7cff3a] text-[#0d061c] text-sm qp-btn">
             🍺 DRANKVERSIE: UIT
           </button>
-          <select id="timer-select" class="py-3 px-3 rounded-2xl border-3 border-[#0d061c] bg-[#fff9e6] text-[#0d061c] font-black text-sm focus:outline-none">
+          <select id="timer-select" class="py-3 px-3 rounded-2xl border-3 border-[#0d061c] bg-[#fff9e6] text-[#0d061c] font-black text-sm">
             <option value="0">Geen timer</option>
             <option value="45">Timer: 45s</option>
             <option value="60" selected>Timer: 60s</option>
@@ -489,50 +414,13 @@
           </select>
         </div>
 
-        <div id="whiplash-host-options" class="space-y-3">
-          <button id="toggle-autoreveal" type="button" class="w-full py-2.5 px-3 rounded-2xl bg-[#00e5ff] text-[#0d061c] text-xs qp-btn">
-            AUTO-UITSLAG BIJ VOLLE STEMMEN: AAN
-          </button>
-          <div class="rounded-2xl bg-[#0d061c]/85 border-2 border-[#ffe600]/60 p-3.5 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <label for="custom-prompts-input" class="text-xs uppercase tracking-wider text-[#ffe600] font-black">
-                Eigen 18+ / vriendengroep-prompts (1 per regel)
-              </label>
-              <span id="custom-prompts-count" class="text-[11px] font-mono text-[#00e5ff] font-bold">0 eigen</span>
-            </div>
-            <textarea id="custom-prompts-input" rows="3"
-              placeholder="Bijv. Wat is het slechtste excuus om te laat te komen in de groepsapp?"
-              class="w-full bg-[#fff9e6] text-[#0d061c] font-semibold text-xs border-3 border-[#0d061c] rounded-xl px-3 py-2 placeholder-slate-500 focus:outline-none focus:ring-4 focus:ring-[#00e5ff]"></textarea>
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <button id="save-custom-prompts-btn" type="button" class="px-3 py-1.5 rounded-xl bg-[#ffe600] text-[#0d061c] border-2 border-[#0d061c] text-xs font-black">
-                Opslaan voor kamer
-              </button>
-              <button id="reset-seen-prompts-btn" type="button" class="px-3 py-1.5 rounded-xl bg-white/15 text-purple-100 border border-white/25 text-xs font-bold hover:bg-white/25">
-                Reset gebruikte vragen
-              </button>
-            </div>
-          </div>
-        </div>
-
         <div id="los-host-options" class="hidden space-y-3">
-          <div class="grid grid-cols-2 gap-3">
-            <select id="los-turn-timer-select" class="py-3 px-3 rounded-2xl border-3 border-[#0d061c] bg-[#fff9e6] text-[#0d061c] font-black text-sm focus:outline-none">
-              <option value="0">Geen beurttimer</option>
-              <option value="8" selected>Beurt: 8s</option>
-              <option value="12">Beurt: 12s</option>
-              <option value="15">Beurt: 15s</option>
-            </select>
-            <button id="switch-to-los-btn" type="button" class="py-3 px-3 rounded-2xl bg-[#00e5ff] text-[#0d061c] text-xs qp-btn">
-              MODUS: LAST ONE STANDING
-            </button>
-          </div>
-          <div class="rounded-2xl bg-[#0d061c]/85 border-2 border-[#00e5ff]/60 p-3.5 space-y-2">
-            <label for="custom-categories-input" class="text-xs uppercase tracking-wider text-[#00e5ff] font-black">
-              Eigen categorieën voor Last One Standing (1 per regel)
-            </label>
-            <textarea id="custom-categories-input" rows="2" placeholder="Bijv. Automerken&#10;Biermerken"
-              class="w-full bg-[#fff9e6] text-[#0d061c] font-semibold text-xs border-3 border-[#0d061c] rounded-xl px-3 py-2 placeholder-slate-500 focus:outline-none focus:ring-4 focus:ring-[#00e5ff]"></textarea>
-          </div>
+          <select id="los-turn-timer-select" class="w-full py-3 px-3 rounded-2xl border-3 border-[#0d061c] bg-[#fff9e6] text-[#0d061c] font-black text-sm">
+            <option value="0">Geen beurttimer</option>
+            <option value="8" selected>Beurt: 8s</option>
+            <option value="12">Beurt: 12s</option>
+            <option value="15">Beurt: 15s</option>
+          </select>
         </div>
 
         <button id="start-game-btn" type="button" class="w-full py-4 rounded-2xl text-xl text-[#0d061c] bg-[#7cff3a] qp-btn">
@@ -546,12 +434,7 @@
 
     <!-- 3. CUTSCENE -->
     <section id="screen-cutscene" class="hidden space-y-5 relative z-10 pop-in">
-      <div class="flex items-center justify-between text-xs uppercase tracking-widest font-black">
-        <span id="cutscene-tag" class="px-3 py-1 rounded-full bg-[#ffe600] text-[#0d061c] border-2 border-[#0d061c]">SHOW-INTRO</span>
-        <span id="cutscene-progress" class="text-[#00e5ff] font-mono">Scène 1 / 3</span>
-      </div>
-
-      <div class="rounded-3xl bg-[#0d061c]/85 border-4 border-[#f4a261] p-5 sm:p-6 space-y-5">
+      <div class="rounded-3xl bg-[#0d061c]/85 border-4 border-[#f4a261] p-5 sm:p-6 space-y-4">
         <div class="flex flex-col sm:flex-row items-center gap-4">
           <div id="cutscene-host-avatar"></div>
           <div class="qp-speech rounded-3xl px-5 py-3.5 flex-1 text-center sm:text-left">
@@ -559,17 +442,8 @@
             <p id="cutscene-sub" class="text-sm font-bold text-slate-700 mt-1"></p>
           </div>
         </div>
-        <div id="cutscene-stage" class="min-h-[124px] rounded-2xl bg-gradient-to-r from-[#2b0d5c] via-[#160836] to-[#4a0b3a] border-2 border-[#f4a261]/50 p-4 flex items-center justify-center"></div>
-        <div class="w-full h-3 rounded-full bg-[#1b0942] border-2 border-[#0d061c] overflow-hidden">
-          <div id="cutscene-bar" class="h-full bg-[#ffe600] transition-all duration-300" style="width: 0%"></div>
-        </div>
       </div>
-
-      <div class="flex gap-3">
-        <button id="cutscene-prev-btn" type="button" class="px-4 py-3 rounded-2xl bg-white/15 hover:bg-white/25 font-black text-sm">◀ Vorige</button>
-        <button id="cutscene-skip-btn" type="button" class="flex-1 py-3 rounded-2xl bg-[#0d061c] border-2 border-[#ffe600]/60 font-black text-sm text-[#ffe600]">Skip filmpje</button>
-        <button id="host-cutscene-go-btn" type="button" class="hidden flex-1 py-3.5 rounded-2xl text-base text-[#0d061c] bg-[#7cff3a] qp-btn">START NU!</button>
-      </div>
+      <button id="host-cutscene-go-btn" type="button" class="hidden w-full py-3.5 rounded-2xl text-base text-[#0d061c] bg-[#7cff3a] qp-btn">START NU!</button>
     </section>
 
     <!-- 4. WRITE -->
@@ -578,78 +452,36 @@
         <span id="write-round-badge" class="px-3 py-1 rounded-full bg-[#ff2a85] text-white border-2 border-[#0d061c]">Ronde 1</span>
         <span id="write-status" class="text-[#ffe600]">0/0 klaar</span>
       </div>
-      <div id="write-live-strip" class="flex flex-wrap justify-center gap-2"></div>
-
-      <div id="write-tv-area" class="hidden text-center space-y-4 py-6">
+      <div id="write-tv-area" class="hidden text-center space-y-2 py-6">
         <p class="font-display text-4xl text-[#ffe600]">KIJK OP JE TELEFOON!</p>
-        <p class="text-sm text-purple-100/85 font-bold">Iedereen typt nu zijn/haar antwoorden (of pakt een Safety Quip).</p>
-        <div id="write-tv-progress" class="flex flex-wrap justify-center gap-2 pt-2"></div>
+        <p class="text-sm text-purple-100/85 font-bold">Iedereen typt nu zijn/haar antwoorden.</p>
       </div>
-
       <div id="write-form-area" class="space-y-4">
         <div id="write-prompts-container" class="space-y-3"></div>
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-purple-100/80 font-bold">
-          <button id="safety-all-btn" type="button" class="px-3 py-1.5 rounded-xl bg-[#f4a261] text-[#0d061c] border-2 border-[#0d061c] font-black">
-            🛡 Safety Quip voor alles
-          </button>
-          <span>Geen zelfstemmen bij duels</span>
-        </div>
         <button id="submit-answers-btn" type="button" class="w-full py-4 rounded-2xl text-xl text-[#0d061c] bg-[#ffe600] qp-btn">
           VERSTUUR ANTWOORDEN
         </button>
       </div>
-
-      <div id="write-done-area" class="hidden text-center space-y-3 py-6 pop-in">
-        <div id="write-done-avatar" class="flex justify-center"></div>
-        <p class="font-display text-3xl text-[#7cff3a]">VERGRENDELD!</p>
-        <p class="text-sm text-purple-100/80 font-bold">Wachten tot de rest klaar is...</p>
-      </div>
-
-      <button id="host-skip-write-btn" type="button" class="hidden w-full py-2.5 rounded-xl bg-white/15 border-2 border-white/25 text-xs font-black text-[#ffe600] hover:bg-white/25">
+      <button id="host-skip-write-btn" type="button" class="hidden w-full py-2.5 rounded-xl bg-white/15 border-2 border-white/25 text-xs font-black text-[#ffe600]">
         Host: Doorgaan naar stemmen
       </button>
     </section>
 
     <!-- 5. VOTE -->
     <section id="screen-vote" class="hidden space-y-5 relative z-10">
-      <div class="flex items-center justify-between text-sm font-black">
-        <span id="vote-round-badge" class="px-3 py-1 rounded-full bg-[#00e5ff] text-[#0d061c] border-2 border-[#0d061c]">Duel 1</span>
-        <span id="vote-count-badge" class="text-[#ffe600]">0 stemmen</span>
-      </div>
-
       <div class="qp-prompt-banner p-4 sm:p-5 rounded-3xl text-center">
         <p id="vote-prompt" class="font-display text-2xl sm:text-3xl leading-snug"></p>
       </div>
-
-      <div class="relative grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-        <button id="vote-a" type="button" class="qp-answer-bar qp-bar-a p-5 pl-7 disabled:opacity-45 disabled:cursor-not-allowed text-left space-y-2">
-          <div class="flex items-center gap-2">
-            <span class="inline-block text-xs font-black px-2.5 py-0.5 rounded-md bg-[#00e5ff] text-[#0d061c] border-2 border-[#0d061c]">A</span>
-            <span id="safety-a-tag" class="hidden text-[10px] font-black px-2 py-0.5 rounded-md bg-[#f4a261] text-[#0d061c] border border-[#0d061c]">SAFETY QUIP</span>
-          </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <button id="vote-a" type="button" class="qp-answer-bar qp-bar-a p-5 pl-7 text-left space-y-2">
+          <span class="inline-block text-xs font-black px-2.5 py-0.5 rounded-md bg-[#00e5ff] text-[#0d061c] border-2 border-[#0d061c]">A</span>
           <p id="answer-a-text" class="text-lg sm:text-xl font-extrabold break-words"></p>
         </button>
-
-        <div class="hidden sm:flex items-center justify-center absolute inset-0 pointer-events-none z-10">
-          <span class="font-display text-2xl px-3 py-1 rounded-full bg-[#ffe600] text-[#0d061c] border-3 border-[#0d061c] shadow-[0_4px_0_#0d061c] vs-pulse">VS</span>
-        </div>
-
-        <button id="vote-b" type="button" class="qp-answer-bar qp-bar-b p-5 pl-7 disabled:opacity-45 disabled:cursor-not-allowed text-left space-y-2">
-          <div class="flex items-center gap-2">
-            <span class="inline-block text-xs font-black px-2.5 py-0.5 rounded-md bg-[#ff2a85] text-white border-2 border-[#0d061c]">B</span>
-            <span id="safety-b-tag" class="hidden text-[10px] font-black px-2 py-0.5 rounded-md bg-[#f4a261] text-[#0d061c] border border-[#0d061c]">SAFETY QUIP</span>
-          </div>
+        <button id="vote-b" type="button" class="qp-answer-bar qp-bar-b p-5 pl-7 text-left space-y-2">
+          <span class="inline-block text-xs font-black px-2.5 py-0.5 rounded-md bg-[#ff2a85] text-white border-2 border-[#0d061c]">B</span>
           <p id="answer-b-text" class="text-lg sm:text-xl font-extrabold break-words"></p>
         </button>
       </div>
-
-      <div id="emote-bar" class="flex items-center justify-center gap-2 pt-1">
-        <button type="button" data-emote="😂" class="emote-btn px-3 py-1.5 rounded-xl bg-[#0d061c]/85 border-2 border-[#ffe600] text-xl active:scale-90">😂</button>
-        <button type="button" data-emote="🔥" class="emote-btn px-3 py-1.5 rounded-xl bg-[#0d061c]/85 border-2 border-[#ff2a85] text-xl active:scale-90">🔥</button>
-        <button type="button" data-emote="💀" class="emote-btn px-3 py-1.5 rounded-xl bg-[#0d061c]/85 border-2 border-[#00e5ff] text-xl active:scale-90">💀</button>
-        <button type="button" data-emote="🍻" class="emote-btn px-3 py-1.5 rounded-xl bg-[#0d061c]/85 border-2 border-[#7cff3a] text-xl active:scale-90">🍻</button>
-      </div>
-
       <p id="vote-msg" class="text-xs text-center text-[#ffe600] font-bold">Kies het beste antwoord op jouw telefoon!</p>
       <button id="host-reveal-btn" type="button" class="hidden w-full py-3 rounded-2xl bg-[#ffe600] text-[#0d061c] text-base qp-btn">
         BEREKEN &amp; TOON UITSLAG
@@ -658,78 +490,33 @@
 
     <!-- 6. REVEAL -->
     <section id="screen-reveal" class="hidden space-y-5 text-center relative z-10 pop-in">
-      <div id="special-badge" class="hidden inline-block px-4 py-1.5 rounded-full font-black tracking-wider text-sm border-2 border-[#0d061c]"></div>
       <h2 id="reveal-winner-text" class="font-display text-4xl text-[#ffe600] drop-shadow-[0_4px_0_#0d061c]"></h2>
-      <div id="drink-penalty-banner" class="hidden rounded-2xl bg-[#ffe600] text-[#0d061c] border-3 border-[#0d061c] px-4 py-2.5 font-black text-sm sm:text-base shadow-[0_5px_0_#0d061c] space-y-1"></div>
-      <p id="drumroll-banner" class="hidden font-display text-2xl text-[#00e5ff] animate-pulse">🥁 DRUMROLL...</p>
-
-      <div id="reveal-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left transition-transform duration-150">
-        <div id="reveal-card-a" class="qp-answer-bar qp-bar-a p-4 pl-7 space-y-2.5">
-          <div class="flex items-center gap-2.5">
-            <div id="reveal-a-avatar"></div>
-            <div>
-              <p id="reveal-a-author" class="text-sm font-black text-[#0d061c]"></p>
-              <p id="reveal-a-meta" class="text-xs font-bold text-slate-600"></p>
-            </div>
-          </div>
+      <div id="drink-penalty-banner" class="hidden rounded-2xl bg-[#ffe600] text-[#0d061c] border-3 border-[#0d061c] px-4 py-2.5 font-black text-sm"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+        <div class="qp-answer-bar qp-bar-a p-4 pl-7 space-y-1.5">
+          <p id="reveal-a-author" class="text-sm font-black text-[#0d061c]"></p>
           <p id="reveal-a-text" class="text-[#0d061c] font-extrabold text-lg break-words"></p>
-          <p id="reveal-a-roast" class="hidden text-xs font-black text-[#ff2a85] bg-[#ff2a85]/10 border-2 border-[#ff2a85]/40 rounded-xl px-2.5 py-1.5"></p>
-          <div class="w-full h-3.5 rounded-full bg-[#0d061c]/15 border-2 border-[#0d061c] overflow-hidden">
-            <div id="reveal-a-bar" class="h-full bg-[#00e5ff] vote-bar-fill" style="width: 0%"></div>
-          </div>
         </div>
-
-        <div id="reveal-card-b" class="qp-answer-bar qp-bar-b p-4 pl-7 space-y-2.5">
-          <div class="flex items-center gap-2.5">
-            <div id="reveal-b-avatar"></div>
-            <div>
-              <p id="reveal-b-author" class="text-sm font-black text-[#0d061c]"></p>
-              <p id="reveal-b-meta" class="text-xs font-bold text-slate-600"></p>
-            </div>
-          </div>
+        <div class="qp-answer-bar qp-bar-b p-4 pl-7 space-y-1.5">
+          <p id="reveal-b-author" class="text-sm font-black text-[#0d061c]"></p>
           <p id="reveal-b-text" class="text-[#0d061c] font-extrabold text-lg break-words"></p>
-          <p id="reveal-b-roast" class="hidden text-xs font-black text-[#ff2a85] bg-[#ff2a85]/10 border-2 border-[#ff2a85]/40 rounded-xl px-2.5 py-1.5"></p>
-          <div class="w-full h-3.5 rounded-full bg-[#0d061c]/15 border-2 border-[#0d061c] overflow-hidden">
-            <div id="reveal-b-bar" class="h-full bg-[#ff2a85] vote-bar-fill" style="width: 0%"></div>
-          </div>
         </div>
       </div>
-
       <button id="host-next-match-btn" type="button" class="hidden w-full py-4 rounded-2xl text-xl text-[#0d061c] bg-[#ffe600] qp-btn">
         VOLGENDE DUEL
       </button>
     </section>
 
-    <!-- 7. LAST LASH VOTE -->
-    <section id="screen-lash-vote" class="hidden space-y-5 relative z-10">
-      <div class="flex items-center justify-between text-sm font-black">
-        <span class="px-3 py-1 rounded-full bg-[#ffe600] text-[#0d061c] border-2 border-[#0d061c]">LAST LASH FINALE</span>
-        <span id="lash-votes-left" class="text-[#00e5ff]">3 stemmen over</span>
-      </div>
-      <div class="qp-prompt-banner p-4 rounded-3xl text-center">
-        <p id="lash-prompt" class="font-display text-2xl"></p>
-      </div>
-      <p class="text-xs text-center text-purple-100/80 font-bold">Verdeel maximaal 3 stemmen (niet op jezelf).</p>
-      <div id="lash-entries" class="space-y-2.5"></div>
-      <button id="host-lash-reveal-btn" type="button" class="hidden w-full py-3 rounded-2xl bg-[#ffe600] text-[#0d061c] text-base qp-btn">
-        TOON LAST LASH UITSLAG
-      </button>
-    </section>
-
-    <!-- 8. SCORES & RECAP -->
+    <!-- 7. SCORES -->
     <section id="screen-scores" class="hidden space-y-5 relative z-10 pop-in">
-      <h2 id="scores-title" class="font-display text-4xl text-center text-[#ffe600] drop-shadow-[0_4px_0_#0d061c]">TUSSENSTAND</h2>
+      <h2 class="font-display text-4xl text-center text-[#ffe600] drop-shadow-[0_4px_0_#0d061c]">TUSSENSTAND</h2>
       <div id="scores-list" class="space-y-2.5"></div>
-      <div id="end-recap-card" class="hidden rounded-3xl bg-[#0d061c]/90 border-4 border-[#00e5ff] p-4 sm:p-5 space-y-3">
-        <p class="font-display text-2xl text-[#00e5ff] text-center">AVOND-RECAP</p>
-        <div id="end-recap-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left"></div>
-      </div>
       <button id="host-scores-next-btn" type="button" class="hidden w-full py-4 rounded-2xl text-xl text-[#0d061c] bg-[#7cff3a] qp-btn">
         VOLGENDE RONDE
       </button>
     </section>
 
-    <!-- 9. LAST ONE STANDING -->
+    <!-- 8. LAST ONE STANDING -->
     <section id="screen-los" class="hidden space-y-5 relative z-10">
       <div class="flex flex-wrap items-center justify-between gap-2 text-sm font-black">
         <span class="px-3 py-1 rounded-full bg-[#7cff3a] text-[#0d061c] border-2 border-[#0d061c]">LAST ONE STANDING</span>
@@ -758,14 +545,7 @@
           class="flex-1 bg-[#fff9e6] text-[#0d061c] font-bold border-4 border-[#0d061c] rounded-2xl px-4 py-3 placeholder-slate-500 focus:outline-none focus:ring-4 focus:ring-[#7cff3a]" />
         <button id="los-submit-btn" type="button" class="px-6 py-3 rounded-2xl bg-[#7cff3a] text-[#0d061c] text-lg qp-btn">ZEGGEN</button>
       </div>
-      <div class="space-y-2">
-        <p class="text-xs uppercase tracking-wider text-[#00e5ff] font-black">Al genoemd (dubbel = AF)</p>
-        <div id="los-used-words" class="flex flex-wrap gap-1.5 min-h-[34px]"></div>
-      </div>
-      <div class="space-y-2">
-        <p class="text-xs uppercase tracking-wider text-[#ffe600] font-black">Spelers</p>
-        <div id="los-players-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-      </div>
+      <div id="los-used-words" class="flex flex-wrap gap-1.5 min-h-[34px]"></div>
       <div id="los-host-bar" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
         <button id="los-host-pass-btn" type="button" class="py-3 rounded-2xl bg-[#00e5ff] text-[#0d061c] text-sm qp-btn">✓ Goed (Volgende)</button>
         <button id="los-host-elim-btn" type="button" class="py-3 rounded-2xl bg-[#ff2a85] text-white text-sm qp-btn">✕ Af (Fout / Te laat)</button>
@@ -773,7 +553,7 @@
       </div>
     </section>
 
-    <!-- 10. PARTY CARDS (SPICY KLETSPOT & BUSSEN) -->
+    <!-- 9. PARTY CARDS (SPICY KLETSPOT + BUSSEN MET 4 VOORRONDEN) -->
     <section id="screen-cards" class="hidden space-y-5 relative z-10">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex gap-2">
@@ -783,6 +563,26 @@
         <button id="back-to-home-from-cards" type="button" class="px-3 py-2 rounded-xl bg-white/15 border border-white/25 text-xs font-black">← Terug</button>
       </div>
 
+      <!-- Spelersnamen voor persoonlijke Kletspot-vragen -->
+      <div class="rounded-2xl bg-[#0d061c]/85 border-2 border-[#ffe600]/50 p-3 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs uppercase font-black text-[#ffe600]">Spelers aan tafel</span>
+          <label class="inline-flex items-center gap-1.5 text-xs font-bold text-purple-100 cursor-pointer">
+            <input id="klet-turn-mode" type="checkbox" class="accent-[#ffe600]" />
+            Om de beurt
+          </label>
+        </div>
+        <div class="flex gap-2">
+          <input id="klet-player-input" type="text" maxlength="16" placeholder="Naam toevoegen (bijv. Thomas)..."
+            class="flex-1 bg-[#fff9e6] text-[#0d061c] font-bold text-xs border-2 border-[#0d061c] rounded-xl px-3 py-2" />
+          <button id="klet-player-add" type="button" class="px-3 py-2 rounded-xl bg-[#ffe600] text-[#0d061c] text-xs font-black qp-btn">
+            + Speler
+          </button>
+        </div>
+        <div id="klet-players-list" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Kletspot -->
       <div id="view-kletspot" class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#0d061c]/80 border-2 border-white/15 p-3">
           <div class="flex flex-wrap gap-1.5">
@@ -809,750 +609,13 @@
         </div>
 
         <div class="flex gap-2">
-          <input id="klet-custom" type="text" maxlength="140" placeholder="Eigen spicy briefje toevoegen..."
+          <input id="klet-custom" type="text" maxlength="140" placeholder="Eigen spicy briefje (gebruik {naam} voor speler)..."
             class="flex-1 bg-[#fff9e6] text-[#0d061c] font-bold text-sm border-3 border-[#0d061c] rounded-xl px-3 py-2" />
           <button id="klet-add" type="button" class="px-4 py-2 rounded-xl bg-[#7cff3a] text-[#0d061c] text-sm qp-btn">+ Toevoegen</button>
         </div>
       </div>
 
+      <!-- Bussen -->
       <div id="view-bussen" class="hidden space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#0d061c]/80 border-2 border-white/15 p-3">
-          <span class="text-xs font-bold text-[#ffe600]">Onder = 1 slok · Top = 5 slokken</span>
-          <div class="flex gap-2">
-            <button id="bus-open-ride" type="button" class="px-3 py-1.5 rounded-xl bg-[#ff2a85] text-white text-xs font-black">Naar De Bus</button>
-            <button id="bus-reset" type="button" class="px-3 py-1.5 rounded-xl bg-[#7cff3a] text-[#0d061c] text-xs font-black">Nieuwe piramide</button>
-          </div>
-        </div>
-        <div id="bus-pyramid" class="space-y-2.5 overflow-x-auto pb-2"></div>
-        <div id="bus-ride-panel" class="hidden rounded-3xl bg-[#0d061c]/90 border-3 border-[#00e5ff] p-5 space-y-4 text-center">
-          <div class="flex items-center justify-between text-xs font-black">
-            <span class="text-[#00e5ff] uppercase">🚌 De Bus (5 op een rij)</span>
-            <span id="bus-streak" class="text-[#ffe600]">0 / 5 goed</span>
-          </div>
-          <div id="bus-line-cards" class="flex justify-center gap-2 flex-wrap"></div>
-          <p id="bus-ride-msg" class="font-bold text-sm text-purple-100">Raad of de volgende kaart hoger of lager is.</p>
-          <div class="grid grid-cols-2 gap-3">
-            <button id="bus-higher" type="button" class="py-3 rounded-2xl bg-[#7cff3a] text-[#0d061c] text-lg qp-btn">▲ HOGER</button>
-            <button id="bus-lower" type="button" class="py-3 rounded-2xl bg-[#ff2a85] text-white text-lg qp-btn">▼ LAGER</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Host-afstandsbediening -->
-    <div id="phone-remote-bar" class="hidden relative z-20 rounded-2xl bg-[#0d061c]/95 border-3 border-[#ffe600] p-3 space-y-2">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] uppercase tracking-wider font-black text-[#ffe600]">📱 Host-afstandsbediening</span>
-        <button id="remote-close-btn" type="button" class="text-[11px] px-2 py-0.5 rounded-lg bg-white/15 text-white font-bold">Verberg</button>
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <button id="remote-skip-write-btn" type="button" class="py-2 px-2 rounded-xl bg-[#00e5ff] text-[#0d061c] text-xs font-black qp-btn">Naar stemmen</button>
-        <button id="remote-reveal-btn" type="button" class="py-2 px-2 rounded-xl bg-[#ffe600] text-[#0d061c] text-xs font-black qp-btn">Toon uitslag</button>
-        <button id="remote-next-match-btn" type="button" class="py-2 px-2 rounded-xl bg-[#7cff3a] text-[#0d061c] text-xs font-black qp-btn">Volgende duel</button>
-        <button id="remote-next-round-btn" type="button" class="py-2 px-2 rounded-xl bg-[#ff2a85] text-white text-xs font-black qp-btn">Volgende ronde</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
-  <script>
-    const MAX_PLAYERS = 12;
-    const SEEN_PROMPTS_KEY = "whiplash3_seen_prompts_v1";
-    const SAVED_CUSTOM_KEY = "whiplash3_custom_prompts_v1";
-
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyAGJC84N7mkTIZbiaCH8WP4Xp2ljgSOZB0",
-      authDomain: "quiplash-kerels.firebaseapp.com",
-      databaseURL: "https://quiplash-kerels-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "quiplash-kerels",
-      storageBucket: "quiplash-kerels.firebasestorage.app",
-      messagingSenderId: "331353455820",
-      appId: "1:331353455820:web:fbbddd0f144f48f8e59669",
-      measurementId: "G-052Z6M66WQ"
-    };
-    firebase.initializeApp(FIREBASE_CONFIG);
-    const db = firebase.database();
-
-    const SFX = (() => {
-      let ctx = null, enabled = true;
-      function ensureCtx() {
-        if (!enabled) return null;
-        if (!ctx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) ctx = new AC();
-        }
-        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
-        return ctx;
-      }
-      function tone(freq, dur, type = "triangle", gainVal = 0.08, delay = 0) {
-        const c = ensureCtx();
-        if (!c) return;
-        const osc = c.createOscillator(), g = c.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, c.currentTime + delay);
-        g.gain.setValueAtTime(gainVal, c.currentTime + delay);
-        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + dur);
-        osc.connect(g); g.connect(c.destination);
-        osc.start(c.currentTime + delay); osc.stop(c.currentTime + delay + dur + 0.02);
-      }
-      function cheerBurst() {
-        const c = ensureCtx();
-        if (!c) return;
-        const len = Math.floor(c.sampleRate * 0.75);
-        const buf = c.createBuffer(1, len, c.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI) * 0.35;
-        const noise = c.createBufferSource(); noise.buffer = buf;
-        const filter = c.createBiquadFilter(); filter.type = "bandpass"; filter.frequency.setValueAtTime(1400, c.currentTime);
-        const g = c.createGain(); g.gain.setValueAtTime(0.16, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.75);
-        noise.connect(filter); filter.connect(g); g.connect(c.destination); noise.start();
-      }
-      return {
-        setEnabled(v) { enabled = v; },
-        isEnabled() { return enabled; },
-        click() { tone(520, 0.07, "sine", 0.06); },
-        lock() { tone(660, 0.09, "triangle", 0.08); tone(880, 0.14, "triangle", 0.08, 0.08); },
-        jinx() { tone(180, 0.25, "sawtooth", 0.09); tone(140, 0.35, "sawtooth", 0.09, 0.18); },
-        win() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.16, "triangle", 0.09, i * 0.08)); },
-        quiplash() { [587, 740, 880, 1175, 1480].forEach((f, i) => tone(f, 0.2, "square", 0.065, i * 0.07)); cheerBurst(); }
-      };
-    })();
-
-    const AVATARS = [
-      { id: "cyan_grin", name: "Blauwe Grijns" }, { id: "coral_happy", name: "Koraal Blij" },
-      { id: "lime_grump", name: "Groene Chagrijn" }, { id: "purple_smirk", name: "Paarse Sluw" },
-      { id: "orange_goofy", name: "Oranje Gekkie" }, { id: "yellow_tuft", name: "Gele Kuif" },
-      { id: "blue_laugh", name: "Blauwe Lach" }, { id: "teal_derp", name: "Teal Scheel" },
-      { id: "pink_wild", name: "Roze Wild" }, { id: "mint_suspect", name: "Mint Verdacht" },
-      { id: "gold_cheeky", name: "Gouden Brutaal" }, { id: "indigo_derp", name: "Indigo Flop" }
-    ];
-
-    function escapeHtml(str) {
-      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-
-    function renderAvatarSVG(avatarId, size = 56, stateClass = "avatar-float", showCrown = false) {
-      const shapes = {
-        cyan_grin: `<polygon points="10,20 30,6 54,14 58,40 36,58 14,48" fill="#00e5ff" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><path d="M18 24 Q25 14 31 23 M35 21 Q41 12 46 21" fill="none" stroke="#0d061c" stroke-width="3.5" stroke-linecap="round"/><path d="M18 32 Q32 52 46 31 Q32 41 18 32 Z" fill="#0d061c"/><path d="M23 36 Q32 47 41 35 Q32 40 23 36 Z" fill="#fff"/>`,
-        coral_happy: `<polygon points="12,18 30,6 52,12 50,52 30,58 16,52" fill="#ff6b6b" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><circle cx="24" cy="21" r="6" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="24" cy="21" r="2.5" fill="#0d061c"/><circle cx="38" cy="20" r="6" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="38" cy="20" r="2.5" fill="#0d061c"/><path d="M20 30 Q32 50 44 29 Z" fill="#0d061c"/><rect x="26" y="30" width="5" height="6" fill="#fff" rx="1"/><rect x="33" y="30" width="5" height="6" fill="#fff" rx="1"/>`,
-        lime_grump: `<polygon points="6,24 22,12 46,12 58,28 50,50 22,52 8,42" fill="#7cff3a" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><path d="M18 21 L29 25 L20 26 Z M44 19 L33 25 L44 25 Z" fill="#fff" stroke="#0d061c" stroke-width="2"/><path d="M16 40 Q32 28 48 42" fill="none" stroke="#0d061c" stroke-width="3.5" stroke-linecap="round"/>`,
-        purple_smirk: `<polygon points="10,12 54,16 50,52 10,50" fill="#8b2fc9" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><path d="M18 20 L29 24 M45 21 L34 25" stroke="#0d061c" stroke-width="3.5" stroke-linecap="round"/><path d="M18 28 Q24 33 29 28 M34 29 Q40 34 45 29" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M18 39 Q28 49 44 37" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`,
-        orange_goofy: `<polygon points="32,6 56,24 48,52 18,54 8,28" fill="#ff8c24" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><circle cx="25" cy="27" r="6" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="27" cy="26" r="2.5" fill="#0d061c"/><circle cx="38" cy="24" r="5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><path d="M18 37 Q34 48 47 32" fill="none" stroke="#0d061c" stroke-width="3.5" stroke-linecap="round"/>`,
-        yellow_tuft: `<polygon points="18,16 26,8 38,14 40,6 46,20 52,24 46,52 16,52 12,30" fill="#ffe600" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><path d="M20 27 Q26 19 31 27 M34 26 Q40 18 45 26" fill="none" stroke="#0d061c" stroke-width="3.5" stroke-linecap="round"/><path d="M20 35 Q33 52 46 33 Q33 41 20 35 Z" fill="#0d061c"/>`,
-        blue_laugh: `<polygon points="24,8 42,10 52,28 46,50 22,56 10,36" fill="#3b82f6" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><circle cx="25" cy="21" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="37" cy="20" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><path d="M18 30 Q33 54 46 27 Q33 41 18 30 Z" fill="#0d061c"/>`,
-        teal_derp: `<polygon points="32,6 56,30 32,56 8,32" fill="#14b8a6" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><circle cx="25" cy="24" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="39" cy="22" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><path d="M22 36 Q30 30 38 36 Q42 44 30 46 Q20 44 22 36 Z" fill="#0d061c"/>`,
-        pink_wild: `<polygon points="18,12 44,10 56,50 10,48" fill="#f472b6" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><circle cx="26" cy="22" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="39" cy="22" r="5.5" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><path d="M16 32 Q33 50 48 31 Q46 46 32 46 Q18 46 16 32 Z" fill="#0d061c"/>`,
-        mint_suspect: `<polygon points="14,10 54,18 46,52 16,52 8,34" fill="#34d399" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><circle cx="24" cy="26" r="4.5" fill="#fff" stroke="#0d061c" stroke-width="2"/><circle cx="39" cy="27" r="3.5" fill="#fff" stroke="#0d061c" stroke-width="2"/><path d="M18 39 Q26 44 34 39 Q40 43 44 38" fill="none" stroke="#0d061c" stroke-width="3" stroke-linecap="round"/>`,
-        gold_cheeky: `<polygon points="28,8 50,18 54,44 32,56 10,44 12,20" fill="#f59e0b" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><circle cx="24" cy="26" r="3.2" fill="#0d061c"/><circle cx="42" cy="26" r="3.2" fill="#0d061c"/><path d="M22 36 Q33 49 45 34 Q35 40 22 36 Z" fill="#0d061c"/>`,
-        indigo_derp: `<polygon points="18,12 46,12 56,52 8,52" fill="#6366f1" stroke="#0d061c" stroke-width="4.5" stroke-linejoin="round"/><circle cx="25" cy="24" r="6" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><circle cx="38" cy="25" r="4.8" fill="#fff" stroke="#0d061c" stroke-width="2.5"/><path d="M18 33 Q32 52 46 33 Z" fill="#0d061c"/>`
-      };
-      const winCrown = showCrown ? `<path d="M16 14 L22 2 L32 11 L42 2 L48 14 Z" fill="#ffe600" stroke="#0d061c" stroke-width="3" stroke-linejoin="round"/>` : "";
-      return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" class="${stateClass} shrink-0 select-none">${winCrown}${shapes[avatarId] || shapes.cyan_grin}</svg>`;
-    }
-
-    function initOrbitWheel() {
-      const ring = document.getElementById("orbit-ring");
-      if (!ring) return;
-      ring.innerHTML = AVATARS.map((av, idx) => `
-        <div class="orbit-item" style="--i:${idx}">
-          <div class="orbit-char">${renderAvatarSVG(av.id, 48, "", false)}</div>
-        </div>
-      `).join("");
-    }
-    initOrbitWheel();
-
-    const PROMPTS_NORMAL = [
-      "De slechtste openingszin die je ooit in een kroeg kunt gebruiken.",
-      "Wat je écht niet wilt horen van je tandarts.",
-      "Een vreemde maar effectieve reden om je ziek te melden.",
-      "Het allerslechtste thema voor een kinderfeestje.",
-      "Iets dat je nooit tegen je schoonouders moet zeggen.",
-      "De titel van jouw autobiografie.",
-      "Een slechte slogan voor een rijschool.",
-      "Wat een piloot nooit over de intercom moet zeggen."
-    ];
-    const PROMPTS_SPICY = [
-      "De meest gênante plek waar je ooit in slaap bent gevallen na een avond stappen.",
-      "Een verdachte zoekopdracht die je meteen uit je geschiedenis wist.",
-      "Het slechtste excuus om om 03:00 uur 's nachts een appje te sturen.",
-      "Wat je partner absoluut niet moet zeggen tijdens het zoenen.",
-      "Een slechte gewoonte die je alleen toegeeft als je genoeg gedronken hebt.",
-      "De meest ongemakkelijke reden om een date na 10 minuten af te breken."
-    ];
-    const TRIPLE_PROMPTS = [
-      "De 3 slechtste materialen om een huis van te bouwen.",
-      "De 3 meest irritante gewoontes in een vriendengroep.",
-      "De 3 slechtste ideeën om op een date te dragen."
-    ];
-    const LAST_LASH_PROMPTS = [
-      "Geef de ultieme 18+ samenvatting van deze vriendengroep in één zin.",
-      "Wat staat er op de grafsteen van de verliezer van vanavond?",
-      "De meest onverantwoorde afterparty-regel ooit bedacht."
-    ];
-    const LOS_CATEGORIES_NORMAL = ["Automerken", "Biermerken", "Nederlandse voetbalclubs", "Snacks uit de frituur", "Dingen die je in een tent vindt"];
-    const LOS_CATEGORIES_SPICY = ["Slechtste 18+ smoesjes", "Dingen die je nooit in bed wilt horen", "Rode vlaggen op een date"];
-    const SAFETY_QUIPS = ["Mijn advocaat adviseert me hier niet op te antwoorden.", "Twee frikandellen speciaal en een dikke knuffel.", "Dat gebeurde maar één keer op vakantie.", "Vraag het aan mijn ex.", "Geen commentaar, eerst bier."];
-    const ZERO_VOTE_ROASTS = ["HAHAHA de lul — Atje Atje Atje Atje", "Nul stemmen. HAHAHA de lul — Atje Atje Atje Atje"];
-
-    const CUTSCENE_SCRIPTS = {
-      1: [
-        { headline: "RONDE 1: GEEN GENADE!", sub: "Twee prompts, nul genade.", stage: "duel" },
-        { headline: "JINX = 0 PUNTEN!", sub: "Exact hetzelfde antwoord = droog staan.", stage: "jinx" },
-        { headline: "QUIPLASH BONUS!", sub: "100% van de stemmen = dikke bonus.", stage: "bonus" }
-      ],
-      2: [{ headline: "RONDE 2: ALLES X2!", sub: "Dubbele punten deze ronde.", stage: "double" }],
-      3: [{ headline: "RONDE 3: THRIPLASH!", sub: "Drie antwoorden per vraag.", stage: "triple" }],
-      4: [{ headline: "FINALE: LAST LASH!", sub: "Drie stemmen verdelen.", stage: "lash" }]
-    };
-
-    const KLET_CARDS = [
-      { cat: "spicy", sips: 2, text: "Wat is het meest gênante bericht dat je ooit per ongeluk naar de verkeerde persoon stuurde?" },
-      { cat: "spicy", sips: 3, text: "Noem één iemand aan tafel met wie je stiekem wel een beschuitje zou eten." },
-      { cat: "wie", sips: 2, text: "Wijs aan: wie is de grootste kroegtijger van de groep?" },
-      { cat: "wie", sips: 2, text: "Wijs aan: wie houdt het minst lang vol op een festival?" },
-      { cat: "opdracht", sips: 3, text: "Laat de persoon links van je jouw laatste zoekopdracht beoordelen (of neem 3 slokken)." },
-      { cat: "opdracht", sips: 2, text: "Verdeel 5 slokken over de tafel met één smoes waarom." }
-    ];
-    const SUITS = [{ sym: "♥", red: true }, { sym: "♦", red: true }, { sym: "♠", red: false }, { sym: "♣", red: false }];
-    const RANKS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
-    const RANK_LABEL = { 11: "B", 12: "V", 13: "H", 14: "A" };
-
-    const $ = (id) => document.getElementById(id);
-    const uid = "p_" + Math.random().toString(36).slice(2, 10);
-
-    const state = {
-      selectedGameMode: "whiplash", selectedAvatar: AVATARS[0].id, roomCode: null, myName: "",
-      isHost: false, isTVHost: false, autoReveal: true, drinkMode: false, roomRef: null,
-      reactionsAttached: false, lastEmoteSent: 0, seenEmoteIds: new Set(), lastTypingPush: 0,
-      currentRoom: null, spicyMode: true, timerInterval: null, losInterval: null, cutsceneTimer: null,
-      drumrollTimer: null, localSceneIdx: 0, lastRenderedPhaseKey: "", lastRevealKey: "",
-      lastScoresKey: "", lastQrCode: "", submitting: false, autoRevealingKey: "",
-      usedSafetyIndices: new Set(), remoteBarOpen: false, lastRemoteTs: 0,
-      kletCat: "all", kletDeck: [], kletCustom: [], pyramid: [], rideCards: []
-    };
-
-    const ALL_SCREENS = [
-      "screen-home", "screen-lobby", "screen-cutscene", "screen-write",
-      "screen-vote", "screen-reveal", "screen-lash-vote", "screen-scores", "screen-los", "screen-cards"
-    ];
-
-    function syncSpinnerVisibility() {
-      const isLandscape = window.matchMedia("(orientation: landscape)").matches;
-      const isPhone = window.matchMedia("(max-width: 768px), (orientation: portrait)").matches;
-      const keepForHost = !!state.isTVHost || (!!state.isHost && isLandscape);
-      document.body.classList.toggle("is-tv-host", !!state.isTVHost);
-      document.body.classList.toggle("is-host-landscape", keepForHost);
-      document.body.classList.toggle("is-phone-controller", !keepForHost && (isPhone || !!state.roomCode));
-    }
-    window.addEventListener("resize", syncSpinnerVisibility);
-    window.addEventListener("orientationchange", syncSpinnerVisibility);
-    syncSpinnerVisibility();
-
-    function showScreen(id) {
-      ALL_SCREENS.forEach(s => $(s).classList.add("hidden"));
-      $(id).classList.remove("hidden");
-      document.body.classList.toggle("is-home", id === "screen-home");
-      syncSpinnerVisibility();
-    }
-
-    function shuffle(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function normalizeAnswer(str) {
-      return (str || "").toLowerCase().replace(/[^a-z0-9à-ÿ\s]/gi, "").trim().replace(/\s+/g, " ");
-    }
-
-    function randomSafetyQuip() {
-      return SAFETY_QUIPS[Math.floor(Math.random() * SAFETY_QUIPS.length)];
-    }
-
-    function showError(msg) {
-      const el = $("home-error");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-    }
-
-    function launchConfetti(count = 42) {
-      const layer = $("confetti-layer");
-      const colors = ["#ff2a85", "#00e5ff", "#ffe600", "#7cff3a", "#f4a261"];
-      for (let i = 0; i < count; i++) {
-        const piece = document.createElement("div");
-        piece.className = "confetti-piece";
-        const size = 8 + Math.random() * 10;
-        piece.style.width = `${size}px`; piece.style.height = `${size * 0.7}px`;
-        piece.style.left = `${Math.random() * 100}vw`;
-        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
-        piece.style.animationDuration = `${1.5 + Math.random() * 1.8}s`;
-        layer.appendChild(piece);
-        setTimeout(() => piece.remove(), 3400);
-      }
-    }
-
-    function setMyBadge(name, avatarId, isTV = false) {
-      $("role-badge").classList.toggle("hidden", !isTV);
-      $("my-avatar-badge").classList.toggle("hidden", isTV);
-      $("my-avatar-badge").classList.toggle("flex", !isTV);
-      $("toggle-remote-btn").classList.toggle("hidden", !!isTV);
-      if (!isTV) {
-        $("my-avatar-mini").innerHTML = renderAvatarSVG(avatarId, 24, "");
-        $("my-name-label").textContent = name;
-      }
-      $("replay-intro-btn").classList.remove("hidden");
-      $("leave-room-btn").classList.remove("hidden");
-      syncSpinnerVisibility();
-    }
-
-    function clearRoomSession() {
-      clearInterval(state.timerInterval); clearInterval(state.losInterval); clearInterval(state.cutsceneTimer); clearTimeout(state.drumrollTimer);
-      if (state.roomRef) state.roomRef.off();
-      state.reactionsAttached = false; state.seenEmoteIds.clear();
-      state.roomCode = null; state.isHost = false; state.isTVHost = false; state.roomRef = null; state.currentRoom = null;
-      state.lastRenderedPhaseKey = ""; state.lastQrCode = ""; state.autoRevealingKey = ""; state.remoteBarOpen = false;
-      ["header-timer", "role-badge", "toggle-remote-btn", "phone-remote-bar", "my-avatar-badge", "replay-intro-btn", "leave-room-btn"].forEach(id => $(id).classList.add("hidden"));
-      $("my-avatar-badge").classList.remove("flex");
-      syncSpinnerVisibility();
-      showScreen("screen-home");
-    }
-
-    // Remote
-    function sendRemoteAction(action) {
-      if (!state.roomRef) return;
-      SFX.click();
-      state.roomRef.child("remoteCmd").set({ action, ts: Date.now() });
-    }
-    $("toggle-remote-btn").addEventListener("click", () => {
-      SFX.click();
-      state.remoteBarOpen = !state.remoteBarOpen;
-      $("phone-remote-bar").classList.toggle("hidden", !state.remoteBarOpen);
-    });
-    $("remote-close-btn").addEventListener("click", () => { state.remoteBarOpen = false; $("phone-remote-bar").classList.add("hidden"); });
-    $("remote-skip-write-btn").addEventListener("click", () => sendRemoteAction("skip-write"));
-    $("remote-reveal-btn").addEventListener("click", () => sendRemoteAction("reveal"));
-    $("remote-next-match-btn").addEventListener("click", () => sendRemoteAction("next-match"));
-    $("remote-next-round-btn").addEventListener("click", () => sendRemoteAction("next-round"));
-
-    function attachRemoteListener() {
-      if (!state.roomRef || !state.isTVHost) return;
-      state.roomRef.child("remoteCmd").on("value", (snap) => {
-        const cmd = snap.val();
-        if (!cmd || !cmd.ts || cmd.ts <= state.lastRemoteTs) return;
-        state.lastRemoteTs = cmd.ts;
-        if (cmd.action === "skip-write") $("host-skip-write-btn")?.click();
-        if (cmd.action === "reveal") $("host-reveal-btn")?.click();
-        if (cmd.action === "next-match") $("host-next-match-btn")?.click();
-        if (cmd.action === "next-round") $("host-scores-next-btn")?.click();
-      });
-    }
-
-    // Party Cards
-    function openCardsScreen() {
-      showScreen("screen-cards");
-      $("main-title").textContent = "PARTY CARDS";
-      $("main-subtitle").textContent = "Spicy Kletspot & Bussen kaartspel.";
-    }
-    $("open-cards-home-btn").addEventListener("click", openCardsScreen);
-    $("home-open-cards-btn").addEventListener("click", openCardsScreen);
-    $("back-to-home-from-cards").addEventListener("click", () => {
-      if (state.currentRoom) renderRoom(state.currentRoom);
-      else showScreen("screen-home");
-      $("main-title").textContent = "PARTY HUB";
-      $("main-subtitle").textContent = "Whiplash 3, Last One Standing, Spicy Kletspot & Bussen.";
-    });
-    $("tab-kletspot").addEventListener("click", () => { $("view-kletspot").classList.remove("hidden"); $("view-bussen").classList.add("hidden"); });
-    $("tab-bussen").addEventListener("click", () => { $("view-bussen").classList.remove("hidden"); $("view-kletspot").classList.add("hidden"); });
-
-    function buildKletDeck() {
-      const all = [...KLET_CARDS, ...state.kletCustom].filter(c => state.kletCat === "all" || c.cat === state.kletCat);
-      state.kletDeck = shuffle(all);
-      $("klet-remaining").textContent = `${state.kletDeck.length} over`;
-    }
-    document.querySelectorAll(".klet-cat").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.kletCat = btn.dataset.cat;
-        document.querySelectorAll(".klet-cat").forEach(b => {
-          b.className = "klet-cat px-3 py-1 rounded-full text-xs font-black " + (b.dataset.cat === state.kletCat ? "bg-[#ff2a85] text-white" : "bg-white/15 text-white");
-        });
-        buildKletDeck();
-      });
-    });
-    $("klet-draw").addEventListener("click", () => {
-      if (!state.kletDeck.length) buildKletDeck();
-      const c = state.kletDeck.pop();
-      if (!c) return;
-      SFX.click();
-      $("klet-tag").textContent = c.cat.toUpperCase();
-      $("klet-sips").textContent = `${c.sips} slokken`;
-      $("klet-text").textContent = c.text;
-      $("klet-remaining").textContent = `${state.kletDeck.length} over`;
-    });
-    $("klet-reset").addEventListener("click", () => { SFX.click(); buildKletDeck(); $("klet-text").textContent = "Pot geschud!"; });
-    $("klet-add").addEventListener("click", () => {
-      const txt = $("klet-custom").value.trim();
-      if (!txt) return;
-      state.kletCustom.push({ cat: "spicy", sips: 2, text: txt });
-      $("klet-custom").value = "";
-      buildKletDeck();
-    });
-
-    function makeCardDeck() {
-      const d = [];
-      for (const r of RANKS) for (const s of SUITS) d.push({ rank: r, label: RANK_LABEL[r] || String(r), sym: s.sym, red: s.red, revealed: false });
-      return shuffle(d);
-    }
-    function buildPyramid() {
-      const d = makeCardDeck();
-      state.pyramid = [5, 4, 3, 2, 1].map(count => Array.from({ length: count }, () => ({ ...d.pop() })));
-      $("bus-ride-panel").classList.add("hidden");
-      renderPyramid();
-    }
-    function renderPyramid() {
-      const displayRows = [...state.pyramid].reverse();
-      const maxRow = state.pyramid.length - 1;
-      $("bus-pyramid").innerHTML = displayRows.map((cards, idxFromTop) => {
-        const origRow = maxRow - idxFromTop;
-        const sips = origRow + 1;
-        return `
-          <div class="flex items-center justify-center gap-2">
-            <span class="text-[11px] font-black text-[#ffe600] w-14 text-right">${sips} slok</span>
-            ${cards.map((c, cIdx) => `
-              <button type="button" onclick="flipPyramidCard(${origRow},${cIdx})"
-                class="playing-card ${c.revealed ? (c.red ? "red-suit" : "") : "face-down"} w-12 h-16 flex flex-col items-center justify-center font-black">
-                ${c.revealed ? `<span class="text-lg leading-none">${c.label}</span><span class="text-base leading-none">${c.sym}</span>` : `<span class="text-xl">🚌</span>`}
-              </button>
-            `).join("")}
-          </div>
-        `;
-      }).join("");
-    }
-    window.flipPyramidCard = (row, col) => {
-      if (state.pyramid[row]?.[col]) { SFX.click(); state.pyramid[row][col].revealed = true; renderPyramid(); }
-    };
-    function startRide() {
-      const d = makeCardDeck();
-      state.rideCards = [{ ...d.pop(), revealed: true }];
-      $("bus-ride-panel").classList.remove("hidden");
-      $("bus-ride-msg").textContent = "Raad of de volgende kaart hoger of lager is.";
-      renderRide();
-    }
-    function renderRide() {
-      $("bus-streak").textContent = `${state.rideCards.length - 1} / 5 goed`;
-      $("bus-line-cards").innerHTML = state.rideCards.map(c => `
-        <div class="playing-card ${c.red ? "red-suit" : ""} w-12 h-16 flex flex-col items-center justify-center font-black">
-          <span class="text-lg leading-none">${c.label}</span><span class="text-base leading-none">${c.sym}</span>
-        </div>
-      `).join("");
-    }
-    function guessRide(dir) {
-      const d = makeCardDeck();
-      const prev = state.rideCards[state.rideCards.length - 1];
-      const next = { ...d.pop(), revealed: true };
-      const ok = dir === "high" ? next.rank > prev.rank : next.rank < prev.rank;
-      if (ok) {
-        SFX.win();
-        state.rideCards.push(next);
-        $("bus-ride-msg").textContent = state.rideCards.length >= 6 ? "🎉 Bus gehaald!" : `Goed! ${next.label}${next.sym}`;
-      } else {
-        SFX.jinx();
-        $("bus-ride-msg").textContent = `Fout (${next.label}${next.sym}) — 3 slokken & opnieuw.`;
-        state.rideCards = [next];
-      }
-      renderRide();
-    }
-    $("bus-reset").addEventListener("click", buildPyramid);
-    $("bus-open-ride").addEventListener("click", startRide);
-    $("bus-higher").addEventListener("click", () => guessRide("high"));
-    $("bus-lower").addEventListener("click", () => guessRide("low"));
-    buildKletDeck();
-    buildPyramid();
-
-    // Avatar picker & mode cards
-    function initAvatarPicker() {
-      const wrap = $("avatar-picker");
-      wrap.innerHTML = AVATARS.map(av => `
-        <button type="button" data-avatar="${av.id}" title="${av.name}"
-          class="avatar-choice p-1.5 rounded-2xl bg-[#0d061c]/85 border-3 ${av.id === state.selectedAvatar ? "border-[#ffe600] scale-105" : "border-white/20"} flex items-center justify-center transition">
-          ${renderAvatarSVG(av.id, 38, "")}
-        </button>
-      `).join("");
-      wrap.querySelectorAll(".avatar-choice").forEach(btn => {
-        btn.addEventListener("click", () => {
-          SFX.click();
-          state.selectedAvatar = btn.dataset.avatar;
-          $("selected-avatar-name").textContent = AVATARS.find(a => a.id === state.selectedAvatar)?.name || "";
-          initAvatarPicker();
-        });
-      });
-    }
-    initAvatarPicker();
-
-    document.querySelectorAll(".game-mode-card").forEach(btn => {
-      btn.addEventListener("click", () => {
-        SFX.click();
-        state.selectedGameMode = btn.dataset.gameMode;
-        document.querySelectorAll(".game-mode-card").forEach(b => b.classList.toggle("border-[#ffe600]", b === btn));
-      });
-    });
-
-    // Firebase kamer acties
-    function updateTimerDisplay(deadline) {
-      clearInterval(state.timerInterval);
-      const badge = $("header-timer");
-      if (!deadline) { badge.classList.add("hidden"); return; }
-      badge.classList.remove("hidden");
-      const tick = () => {
-        const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-        badge.textContent = `${left}s`;
-        if (left <= 0 && state.isHost && state.currentRoom?.phase === "write") state.roomRef.update({ phase: "vote", matchIdx: 0, deadline: null });
-      };
-      tick(); state.timerInterval = setInterval(tick, 500);
-    }
-
-    function prepareRoundWithCutscene(roundNum, playersObj, isSpicy, customPrompts = []) {
-      const pIds = shuffle(Object.keys(playersObj || {}));
-      const isTriple = roundNum === 3;
-      const pool = shuffle([...customPrompts, ...(isTriple ? TRIPLE_PROMPTS : (isSpicy ? [...PROMPTS_SPICY, ...PROMPTS_NORMAL] : PROMPTS_NORMAL))]);
-      const promptAssignments = {}; pIds.forEach(id => { promptAssignments[id] = []; });
-      const matches = [];
-      for (let i = 0; i < Math.max(1, pIds.length); i++) {
-        if (pIds.length === 2 && i === 1) break;
-        const aId = pIds[i % pIds.length], bId = pIds[(i + 1) % pIds.length];
-        if (aId === bId) continue;
-        const prompt = pool[i % pool.length], matchIndex = matches.length;
-        matches.push({ prompt, isTriple, aId, bId, aText: "", bText: "", aSafety: false, bSafety: false, votes: {}, scored: false });
-        promptAssignments[aId].push({ matchIndex, slot: "a", prompt, isTriple });
-        promptAssignments[bId].push({ matchIndex, slot: "b", prompt, isTriple });
-      }
-      state.roomRef.update({ phase: "cutscene", round: roundNum, matchIdx: 0, matches, promptAssignments, deadline: null });
-    }
-
-    function startLOSRound(room) {
-      const pIds = shuffle(Object.keys(room.players || {}));
-      const turnSec = Number(room.losTurnSec ?? 8);
-      const cats = [...(room.spicy ? LOS_CATEGORIES_SPICY : []), ...LOS_CATEGORIES_NORMAL];
-      const updates = {
-        phase: "los", gameMode: "los", losCategory: cats[Math.floor(Math.random() * cats.length)],
-        losTurnOrder: pIds, losTurnIdx: 0, losUsed: {}, losLastEvent: "Nieuwe ronde gestart!",
-        losDeadline: turnSec > 0 ? Date.now() + turnSec * 1000 : null
-      };
-      pIds.forEach(pid => { updates[`players/${pid}/alive`] = true; });
-      state.roomRef.update(updates);
-    }
-
-    function nextAliveTurnIdx(order, players, startIdx) {
-      for (let step = 1; step <= order.length; step++) {
-        const idx = (startIdx + step) % order.length;
-        if (players[order[idx]]?.alive !== false) return idx;
-      }
-      return startIdx;
-    }
-
-    async function eliminateLOSPlayer(targetPid, reason) {
-      const room = state.currentRoom;
-      if (!room || !state.isHost) return;
-      SFX.jinx();
-      const order = room.losTurnOrder || Object.keys(room.players || {});
-      const players = { ...(room.players || {}) };
-      players[targetPid] = { ...(players[targetPid] || {}), alive: false };
-      const aliveIds = order.filter(pid => players[pid]?.alive !== false);
-      const updates = { [`players/${targetPid}/alive`]: false, losLastEvent: `${players[targetPid]?.name || "Speler"} is AF (${reason})!` };
-      if (aliveIds.length === 1) {
-        const w = aliveIds[0];
-        updates[`players/${w}/score`] = (players[w]?.score || 0) + 1000;
-        updates.losLastEvent = `🏆 ${players[w]?.name || "Winnaar"} wint (+1000 PT)!`;
-        updates.losDeadline = null;
-        SFX.quiplash(); launchConfetti(70);
-      } else {
-        updates.losTurnIdx = nextAliveTurnIdx(order, players, order.indexOf(targetPid));
-        const turnSec = Number(room.losTurnSec ?? 8);
-        updates.losDeadline = turnSec > 0 ? Date.now() + turnSec * 1000 : null;
-      }
-      await state.roomRef.update(updates);
-    }
-
-    async function triggerRevealMatch() {
-      const room = state.currentRoom;
-      if (!room?.matches) return;
-      const idx = room.matchIdx, m = room.matches[idx];
-      if (!m) return;
-      const votesObj = m.votes || {}, totalVotes = Object.keys(votesObj).length;
-      const aVotes = Object.values(votesObj).filter(v => v === "a").length, bVotes = Object.values(votesObj).filter(v => v === "b").length;
-      const mult = room.round === 2 ? 2 : room.round === 3 ? 2.5 : 1;
-      const isJinx = normalizeAnswer(m.aText) === normalizeAnswer(m.bText) && normalizeAnswer(m.aText) !== "";
-      const updates = { phase: "reveal" };
-      if (!m.scored && !isJinx && totalVotes > 0) {
-        const aPts = Math.round((aVotes / totalVotes) * 1000 * mult) + (aVotes === totalVotes && totalVotes >= 2 ? Math.round(500 * mult) : 0);
-        const bPts = Math.round((bVotes / totalVotes) * 1000 * mult) + (bVotes === totalVotes && totalVotes >= 2 ? Math.round(500 * mult) : 0);
-        updates[`players/${m.aId}/score`] = (room.players[m.aId]?.score || 0) + aPts;
-        updates[`players/${m.bId}/score`] = (room.players[m.bId]?.score || 0) + bPts;
-        updates[`matches/${idx}/scored`] = true; updates[`matches/${idx}/aPts`] = aPts; updates[`matches/${idx}/bPts`] = bPts;
-      } else if (!m.scored && isJinx) {
-        updates[`matches/${idx}/scored`] = true; updates[`matches/${idx}/isJinx`] = true;
-      }
-      await state.roomRef.update(updates);
-    }
-
-    function listenRoom() {
-      attachRemoteListener();
-      state.roomRef.on("value", (snap) => {
-        const data = snap.val();
-        if (!data) return;
-        state.currentRoom = data;
-        updateTimerDisplay(data.deadline);
-        renderRoom(data);
-      });
-    }
-
-    $("create-room-btn").addEventListener("click", async () => {
-      const isTV = $("tv-host-checkbox").checked;
-      const name = $("player-name").value.trim() || (isTV ? "TV Host" : "");
-      if (!name) return showError("Vul eerst jouw naam in.");
-      SFX.lock();
-      state.myName = name; state.isHost = true; state.isTVHost = isTV;
-      state.roomCode = Array.from({ length: 4 }, () => "ABCDEFGHJKLMQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
-      state.roomRef = db.ref("rooms/" + state.roomCode);
-      setMyBadge(name, state.selectedAvatar, isTV);
-      await state.roomRef.set({
-        code: state.roomCode, hostId: uid, gameMode: state.selectedGameMode, phase: "lobby", round: 1,
-        spicy: true, drinkMode: false, autoReveal: true, timerSec: 60, losTurnSec: 8, matchIdx: 0,
-        players: isTV ? {} : { [uid]: { name, avatar: state.selectedAvatar, score: 0, alive: true } }
-      });
-      listenRoom();
-    });
-
-    $("join-room-btn").addEventListener("click", async () => {
-      const name = $("player-name").value.trim(), code = $("join-code-input").value.trim().toUpperCase();
-      if (!name || code.length !== 4) return showError("Vul naam en 4-letterige code in.");
-      const snap = await db.ref("rooms/" + code).get();
-      if (!snap.exists()) return showError("Kamer niet gevonden.");
-      SFX.lock();
-      state.myName = name; state.isHost = false; state.isTVHost = false; state.roomCode = code; state.roomRef = db.ref("rooms/" + code);
-      setMyBadge(name, state.selectedAvatar, false);
-      await state.roomRef.child("players/" + uid).set({ name, avatar: state.selectedAvatar, score: 0, alive: true });
-      listenRoom();
-    });
-
-    $("leave-room-btn").addEventListener("click", () => { SFX.click(); clearRoomSession(); });
-    $("toggle-sound-btn").addEventListener("click", () => { SFX.setEnabled(!SFX.isEnabled()); $("toggle-sound-btn").textContent = SFX.isEnabled() ? "🔊 SFX Aan" : "🔇 SFX Uit"; });
-    $("toggle-drink-mode").addEventListener("click", () => { state.drinkMode = !state.drinkMode; $("toggle-drink-mode").textContent = state.drinkMode ? "🍺 DRANKVERSIE: AAN" : "🍺 DRANKVERSIE: UIT"; state.roomRef?.update({ drinkMode: state.drinkMode }); });
-    $("start-game-btn").addEventListener("click", () => {
-      const room = state.currentRoom;
-      if (!room || Object.keys(room.players || {}).length < 2) return alert("Minimaal 2 spelers nodig.");
-      SFX.lock();
-      if (room.gameMode === "los") startLOSRound(room);
-      else prepareRoundWithCutscene(1, room.players, room.spicy, []);
-    });
-    $("host-cutscene-go-btn").addEventListener("click", () => state.roomRef?.update({ phase: "write", deadline: Date.now() + 60000 }));
-    $("host-skip-write-btn").addEventListener("click", () => state.roomRef?.update({ phase: "vote", matchIdx: 0, deadline: null }));
-    $("submit-answers-btn").addEventListener("click", async () => {
-      const inp = document.querySelector(".quiplash-input");
-      const mIdx = inp?.dataset.match, slot = inp?.dataset.slot;
-      if (mIdx !== undefined) await state.roomRef.child(`matches/${mIdx}/${slot}Text`).set(inp.value.trim() || randomSafetyQuip());
-    });
-    $("vote-a").addEventListener("click", () => state.roomRef.child(`matches/${state.currentRoom.matchIdx}/votes/${uid}`).set("a"));
-    $("vote-b").addEventListener("click", () => state.roomRef.child(`matches/${state.currentRoom.matchIdx}/votes/${uid}`).set("b"));
-    $("host-reveal-btn").addEventListener("click", triggerRevealMatch);
-    $("host-next-match-btn").addEventListener("click", () => {
-      const next = state.currentRoom.matchIdx + 1;
-      state.roomRef.update(next < state.currentRoom.matches.length ? { phase: "vote", matchIdx: next } : { phase: "scores" });
-    });
-    $("host-scores-next-btn").addEventListener("click", () => {
-      const r = state.currentRoom.round;
-      if (r < 3) prepareRoundWithCutscene(r + 1, state.currentRoom.players, state.currentRoom.spicy, []);
-      else state.roomRef.update({ phase: "lobby", round: 1 });
-    });
-
-    function renderRoom(data) {
-      clearInterval(state.losInterval);
-      const playersArr = Object.entries(data.players || {});
-      if (data.phase === "lobby") {
-        $("lobby-code").textContent = data.code;
-        if (data.code && state.lastQrCode !== data.code) {
-          state.lastQrCode = data.code; $("lobby-qr").innerHTML = "";
-          if (window.QRCode) new QRCode($("lobby-qr"), { text: `${location.origin}${location.pathname}?code=${data.code}`, width: 100, height: 100 });
-        }
-        $("lobby-count").textContent = playersArr.length;
-        $("lobby-players").innerHTML = playersArr.map(([, p]) => `
-          <div class="flex items-center gap-2 p-2.5 rounded-2xl bg-[#0d061c]/85 border-2 border-[#ffe600]/40">
-            ${renderAvatarSVG(p.avatar || "cyan_grin", 40, "avatar-float")}
-            <span class="font-extrabold text-sm truncate">${escapeHtml(p.name)}</span>
-          </div>
-        `).join("");
-        $("host-controls").classList.toggle("hidden", !state.isHost);
-        $("waiting-host-msg").classList.toggle("hidden", state.isHost);
-        showScreen("screen-lobby"); return;
-      }
-      if (data.phase === "cutscene") {
-        const sc = (CUTSCENE_SCRIPTS[data.round] || CUTSCENE_SCRIPTS[1])[0];
-        $("cutscene-host-avatar").innerHTML = renderAvatarSVG("yellow_tuft", 64, "avatar-win", true);
-        $("cutscene-headline").textContent = sc.headline; $("cutscene-sub").textContent = sc.sub;
-        $("host-cutscene-go-btn").classList.toggle("hidden", !state.isHost);
-        showScreen("screen-cutscene"); return;
-      }
-      if (data.phase === "write") {
-        $("host-skip-write-btn").classList.toggle("hidden", !state.isHost);
-        $("write-tv-area").classList.toggle("hidden", !state.isTVHost);
-        $("write-form-area").classList.toggle("hidden", state.isTVHost);
-        const myP = (data.promptAssignments?.[uid] || [])[0];
-        if (myP) {
-          $("write-prompts-container").innerHTML = `<div class="qp-answer-bar qp-bar-a p-4 pl-7 space-y-2"><p class="font-extrabold text-[#0d061c]">${escapeHtml(myP.prompt)}</p><input type="text" data-match="${myP.matchIndex}" data-slot="${myP.slot}" class="quiplash-input w-full bg-white border-3 border-[#0d061c] rounded-xl px-3 py-2 text-[#0d061c] font-bold text-sm" /></div>`;
-        }
-        showScreen("screen-write"); return;
-      }
-      if (data.phase === "vote") {
-        const m = data.matches[data.matchIdx];
-        $("vote-prompt").textContent = m.prompt;
-        $("answer-a-text").textContent = m.aText || "(leeg)"; $("answer-b-text").textContent = m.bText || "(leeg)";
-        $("host-reveal-btn").classList.toggle("hidden", !state.isHost);
-        showScreen("screen-vote"); return;
-      }
-      if (data.phase === "reveal") {
-        const m = data.matches[data.matchIdx];
-        const aVotes = Object.values(m.votes || {}).filter(v => v === "a").length, bVotes = Object.values(m.votes || {}).filter(v => v === "b").length;
-        $("reveal-winner-text").textContent = aVotes > bVotes ? "OPTIE A WINT!" : bVotes > aVotes ? "OPTIE B WINT!" : "GELIJKSPEL!";
-        $("reveal-a-text").textContent = m.aText || ""; $("reveal-b-text").textContent = m.bText || "";
-        $("host-next-match-btn").classList.toggle("hidden", !state.isHost);
-        showScreen("screen-reveal"); return;
-      }
-      if (data.phase === "scores") {
-        const sorted = Object.values(data.players || {}).sort((a, b) => b.score - a.score);
-        $("scores-list").innerHTML = sorted.map((p, i) => `<div class="qp-answer-bar qp-bar-a flex justify-between p-3.5 pl-7"><span class="font-extrabold text-[#0d061c]">${i + 1}. ${escapeHtml(p.name)}</span><span class="font-display text-xl text-[#ff2a85]">${p.score} PT</span></div>`).join("");
-        $("host-scores-next-btn").classList.toggle("hidden", !state.isHost);
-        showScreen("screen-scores"); return;
-      }
-      if (data.phase === "los") {
-        const order = data.losTurnOrder || [], activePid = order[data.losTurnIdx || 0];
-        $("los-category-label").textContent = data.losCategory || "Categorie";
-        $("los-active-name").textContent = data.players?.[activePid]?.name || "---";
-        $("los-status-msg").textContent = data.losLastEvent || "";
-        $("los-input-area").classList.toggle("hidden", state.isTVHost || activePid !== uid);
-        $("los-host-bar").classList.toggle("hidden", !state.isHost);
-        $("los-used-words").innerHTML = Object.values(data.losUsed || {}).map(u => `<span class="px-2.5 py-1 rounded-full bg-[#fff9e6] text-[#0d061c] text-xs font-black">${escapeHtml(u.word)}</span>`).join("");
-        $("los-host-pass-btn").onclick = () => state.roomRef.update({ losTurnIdx: nextAliveTurnIdx(order, data.players, data.losTurnIdx || 0) });
-        $("los-host-elim-btn").onclick = () => eliminateLOSPlayer(activePid, "afgekeurd");
-        $("los-host-next-cat-btn").onclick = () => startLOSRound(data);
-        showScreen("screen-los");
-      }
-    }
-
-    $("los-submit-btn").addEventListener("click", () => {
-      const raw = $("los-answer-input").value.trim();
-      if (!raw) return;
-      $("los-answer-input").value = "";
-      const order = state.currentRoom.losTurnOrder || [];
-      state.roomRef.update({
-        [`losUsed/w_${Date.now()}`]: { word: raw, by: uid },
-        losTurnIdx: nextAliveTurnIdx(order, state.currentRoom.players, state.currentRoom.losTurnIdx || 0),
-        losLastEvent: `${state.myName}: "${raw}"`
-      });
-    });
-  </script>
-</body>
-</html>
+        <!-- 4 voorrondes -->
+        <div id="bus-warmup-panel" class="rounded-
