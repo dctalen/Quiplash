@@ -410,6 +410,30 @@
           class="w-full py-2.5 px-3 rounded-2xl bg-[#00e5ff] text-[#0d061c] text-xs qp-btn">
           AUTO-UITSLAG BIJ VOLLE STEMMEN: AAN
         </button>
+
+        <!-- Eigen prompts invoerveld voor de host -->
+        <div class="rounded-2xl bg-[#0d061c]/85 border-2 border-[#ffe600]/60 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="custom-prompts-input" class="text-xs uppercase tracking-wider text-[#ffe600] font-black">
+              Eigen 18+ / vriendengroep-prompts (1 per regel)
+            </label>
+            <span id="custom-prompts-count" class="text-[11px] font-mono text-[#00e5ff] font-bold">0 eigen</span>
+          </div>
+          <textarea id="custom-prompts-input" rows="3"
+            placeholder="Bijv. Wat is het slechtste excuus om te laat te komen in de groepsapp?&#10;Welke inside joke uit de groep mag nooit op tv komen?"
+            class="w-full bg-[#fff9e6] text-[#0d061c] font-semibold text-xs border-3 border-[#0d061c] rounded-xl px-3 py-2 placeholder-slate-500 focus:outline-none focus:ring-4 focus:ring-[#00e5ff]"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button id="save-custom-prompts-btn" type="button"
+              class="px-3 py-1.5 rounded-xl bg-[#ffe600] text-[#0d061c] border-2 border-[#0d061c] text-xs font-black">
+              Opslaan voor kamer
+            </button>
+            <button id="reset-seen-prompts-btn" type="button"
+              class="px-3 py-1.5 rounded-xl bg-white/15 text-purple-100 border border-white/25 text-xs font-bold hover:bg-white/25">
+              Reset gebruikte vragen
+            </button>
+          </div>
+        </div>
+
         <button id="start-game-btn" type="button"
           class="w-full py-4 rounded-2xl text-xl text-[#0d061c] bg-[#7cff3a] qp-btn">
           START QUIPLASH 3!
@@ -612,6 +636,8 @@
 
   <script>
     const MAX_PLAYERS = 12;
+    const SEEN_PROMPTS_KEY = "whiplash3_seen_prompts_v1";
+    const SAVED_CUSTOM_KEY = "whiplash3_custom_prompts_v1";
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyAGJC84N7mkTIZbiaCH8WP4Xp2ljgSOZB0",
@@ -748,7 +774,9 @@
       "Een slechte slogan voor een rijschool.",
       "Wat een piloot nooit over de intercom moet zeggen.",
       "De slechtste superkracht die je maar kunt bedenken.",
-      "Wat je écht niet wilt vinden in je kapsalon."
+      "Wat je écht niet wilt vinden in je kapsalon.",
+      "Een slechte naam voor een sportschool in een klein dorp.",
+      "Wat de ober zegt als hij je bord over je broek laat vallen."
     ];
 
     const PROMPTS_SPICY = [
@@ -763,20 +791,36 @@
       "Een slechte safe word tijdens een gezellige avond.",
       "Wat de buurman hoort als de muren te dun zijn.",
       "Iets dat je na drie biertjes altijd een goed idee vindt, maar de volgende ochtend niet.",
-      "De slechtste smoes als je betrapt wordt op het stelen van een bitterbal."
+      "De slechtste smoes als je betrapt wordt op het stelen van een bitterbal.",
+      "Welke ex zou je nú nog durven bellen voor een broodje kroket?",
+      "De meest onsmakelijke bijnaam voor een nieuwe vlam.",
+      "Wat zeg je als je per ongeluk een spicy foto naar de familie-app stuurt?",
+      "De slechtste zin om te fluisteren tijdens een massage.",
+      "Wat is het meest gênante geluid dat uit jouw slaapkamer kan komen?",
+      "Een slechte tactiek om het ijs te breken in bed.",
+      "Welke taak in huis klinkt als een 18+-grap maar dat totaal niet is?",
+      "Wat verzwijg je altijd over je laatste vrijgezellenfeest of festival?",
+      "De meest ongemakkelijke 'ik heb het koud'-smoes ooit.",
+      "Wat doet iemand die beweert 'heel ervaren' te zijn, maar het niet is?",
+      "De slechtste plek om een one-night-stand tegen te komen op zondagochtend.",
+      "Welke zin maakt een normale boodschappenlijst direct 18+?"
     ];
 
     const TRIPLE_PROMPTS = [
       "De 3 slechtste materialen om een huis van te bouwen.",
       "De 3 meest irritante gewoontes in een vriendengroep.",
       "De 3 slechtste ideeën om op een date te dragen.",
-      "De 3 meest afgewezen spelshows ooit."
+      "De 3 meest afgewezen spelshows ooit.",
+      "De 3 slechtste excuses om een feestje vroegtijdig te verlaten.",
+      "De 3 dingen die je nooit samen in een winkelmandje moet leggen."
     ];
 
     const LAST_LASH_PROMPTS = [
       "Geef de ultieme 18+ samenvatting van deze vriendengroep in één zin.",
       "Wat staat er op de grafsteen van de verliezer van vanavond?",
-      "De meest onverantwoorde afterparty-regel ooit bedacht."
+      "De meest onverantwoorde afterparty-regel ooit bedacht.",
+      "Welke waarschuwing moet er op het voorhoofd van de koploper staan?",
+      "De slechtste slotzin voor een reünie over tien jaar."
     ];
 
     const SAFETY_QUIPS = [
@@ -853,6 +897,67 @@
       ALL_SCREENS.forEach(s => $(s).classList.add("hidden"));
       $(id).classList.remove("hidden");
       document.body.classList.toggle("is-home", id === "screen-home");
+    }
+
+    function parseCustomPrompts(rawText) {
+      return String(rawText || "")
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean)
+        .slice(0, 120);
+    }
+
+    function loadSavedCustomPromptsText() {
+      try {
+        return localStorage.getItem(SAVED_CUSTOM_KEY) || "";
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function saveCustomPromptsText(text) {
+      try {
+        localStorage.setItem(SAVED_CUSTOM_KEY, text);
+      } catch (_) {}
+    }
+
+    function getSeenPrompts() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(SEEN_PROMPTS_KEY) || "[]");
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (_) {
+        return new Set();
+      }
+    }
+
+    function markPromptsSeen(prompts) {
+      try {
+        const seen = getSeenPrompts();
+        prompts.forEach(p => seen.add(p));
+        const trimmed = [...seen].slice(-300);
+        localStorage.setItem(SEEN_PROMPTS_KEY, JSON.stringify(trimmed));
+      } catch (_) {}
+    }
+
+    function clearSeenPrompts() {
+      try {
+        localStorage.removeItem(SEEN_PROMPTS_KEY);
+      } catch (_) {}
+    }
+
+    function pickFreshPool(candidates, countNeeded) {
+      const seen = getSeenPrompts();
+      const unseen = shuffle(candidates.filter(p => !seen.has(p)));
+      const alreadySeen = shuffle(candidates.filter(p => seen.has(p)));
+      const combined = [...unseen, ...alreadySeen];
+      const chosen = combined.slice(0, Math.max(countNeeded, Math.min(combined.length, 12)));
+      markPromptsSeen(chosen);
+      return chosen;
+    }
+
+    function updateCustomPromptsCounter(prompts) {
+      const el = $("custom-prompts-count");
+      if (el) el.textContent = `${prompts.length} eigen`;
     }
 
     function genCode() {
@@ -978,6 +1083,13 @@
     }
     initAvatarPicker();
 
+    // Laad opgeslagen eigen prompts in het invoerveld
+    const initialSavedText = loadSavedCustomPromptsText();
+    if (initialSavedText) {
+      $("custom-prompts-input").value = initialSavedText;
+      updateCustomPromptsCounter(parseCustomPrompts(initialSavedText));
+    }
+
     function renderCutscene(roundNum, sceneIdx) {
       const scenes = CUTSCENE_SCRIPTS[roundNum] || CUTSCENE_SCRIPTS[1];
       const idx = Math.max(0, Math.min(sceneIdx, scenes.length - 1));
@@ -1015,10 +1127,18 @@
       });
     }
 
-    function prepareRoundWithCutscene(roundNum, playersObj, isSpicy) {
+    function prepareRoundWithCutscene(roundNum, playersObj, isSpicy, customPrompts = []) {
       const pIds = shuffle(Object.keys(playersObj || {}));
       const isTriple = roundNum === 3;
-      const pool = shuffle(isTriple ? TRIPLE_PROMPTS : (isSpicy ? [...PROMPTS_SPICY, ...PROMPTS_NORMAL] : [...PROMPTS_NORMAL]));
+      const basePool = isTriple
+        ? TRIPLE_PROMPTS
+        : (isSpicy ? [...PROMPTS_SPICY, ...PROMPTS_NORMAL] : [...PROMPTS_NORMAL]);
+      const combinedPool = (!isTriple && customPrompts.length)
+        ? [...customPrompts, ...basePool]
+        : basePool;
+      const matchesNeeded = Math.max(1, pIds.length === 2 ? 1 : pIds.length);
+      const pool = pickFreshPool(combinedPool, matchesNeeded);
+
       const promptAssignments = {};
       pIds.forEach(id => { promptAssignments[id] = []; });
 
@@ -1051,7 +1171,7 @@
     }
 
     function prepareLastLashWithCutscene(playersObj, isSpicy) {
-      const pool = shuffle(LAST_LASH_PROMPTS);
+      const pool = pickFreshPool(LAST_LASH_PROMPTS, 1);
       const prompt = pool[0] + (isSpicy ? " (18+)" : "");
       const submissions = {};
       Object.keys(playersObj || {}).forEach(id => { submissions[id] = ""; });
@@ -1200,6 +1320,10 @@
       state.roomRef = db.ref("rooms/" + state.roomCode);
       setMyBadge(name, state.selectedAvatar, isTV);
 
+      const rawCustom = $("custom-prompts-input").value;
+      const customPrompts = parseCustomPrompts(rawCustom);
+      updateCustomPromptsCounter(customPrompts);
+
       const initialPlayers = isTV ? {} : { [uid]: { name, avatar: state.selectedAvatar, score: 0 } };
       try {
         await state.roomRef.set({
@@ -1212,6 +1336,7 @@
           timerSec: 60,
           deadline: null,
           matchIdx: 0,
+          customPrompts,
           players: initialPlayers
         });
         listenRoom();
@@ -1278,6 +1403,27 @@
       if (state.roomRef && state.isHost) state.roomRef.update({ autoReveal: state.autoReveal });
     });
 
+    $("save-custom-prompts-btn").addEventListener("click", async () => {
+      if (!state.isHost || !state.roomRef) return;
+      SFX.lock();
+      const rawText = $("custom-prompts-input").value;
+      const prompts = parseCustomPrompts(rawText);
+      saveCustomPromptsText(rawText);
+      updateCustomPromptsCounter(prompts);
+      await state.roomRef.update({ customPrompts: prompts });
+      const btn = $("save-custom-prompts-btn");
+      btn.textContent = "Opgeslagen!";
+      setTimeout(() => (btn.textContent = "Opslaan voor kamer"), 1400);
+    });
+
+    $("reset-seen-prompts-btn").addEventListener("click", () => {
+      SFX.click();
+      clearSeenPrompts();
+      const btn = $("reset-seen-prompts-btn");
+      btn.textContent = "Gereset!";
+      setTimeout(() => (btn.textContent = "Reset gebruikte vragen"), 1400);
+    });
+
     $("start-game-btn").addEventListener("click", () => {
       if (!state.currentRoom) return;
       const pIds = Object.keys(state.currentRoom.players || {});
@@ -1285,8 +1431,12 @@
       SFX.lock();
       state.usedSafetyIndices.clear();
       const timerSec = parseInt($("timer-select").value, 10);
-      state.roomRef.update({ timerSec });
-      prepareRoundWithCutscene(1, state.currentRoom.players, state.currentRoom.spicy);
+      const rawText = $("custom-prompts-input").value;
+      const customPrompts = parseCustomPrompts(rawText);
+      saveCustomPromptsText(rawText);
+      updateCustomPromptsCounter(customPrompts);
+      state.roomRef.update({ timerSec, customPrompts });
+      prepareRoundWithCutscene(1, state.currentRoom.players, state.currentRoom.spicy, customPrompts);
     });
 
     $("safety-all-btn").addEventListener("click", () => {
@@ -1384,10 +1534,11 @@
     $("host-scores-next-btn").addEventListener("click", () => {
       SFX.lock();
       state.usedSafetyIndices.clear();
+      const customPrompts = Array.isArray(state.currentRoom.customPrompts) ? state.currentRoom.customPrompts : [];
       if (state.currentRoom.round === 1) {
-        prepareRoundWithCutscene(2, state.currentRoom.players, state.currentRoom.spicy);
+        prepareRoundWithCutscene(2, state.currentRoom.players, state.currentRoom.spicy, customPrompts);
       } else if (state.currentRoom.round === 2) {
-        prepareRoundWithCutscene(3, state.currentRoom.players, state.currentRoom.spicy);
+        prepareRoundWithCutscene(3, state.currentRoom.players, state.currentRoom.spicy, customPrompts);
       } else if (state.currentRoom.round === 3) {
         prepareLastLashWithCutscene(state.currentRoom.players, state.currentRoom.spicy);
       } else {
@@ -1420,6 +1571,11 @@
         `).join("") || `<p class="col-span-full text-center text-xs text-[#ffe600] font-bold py-4">Wachten tot de eerste spelers joinen met code ${escapeHtml(data.code)}...</p>`;
         $("host-controls").classList.toggle("hidden", !state.isHost);
         $("waiting-host-msg").classList.toggle("hidden", state.isHost);
+        const roomCustom = Array.isArray(data.customPrompts) ? data.customPrompts : [];
+        updateCustomPromptsCounter(roomCustom);
+        if (state.isHost && roomCustom.length && document.activeElement !== $("custom-prompts-input") && !$("custom-prompts-input").value.trim()) {
+          $("custom-prompts-input").value = roomCustom.join("\n");
+        }
         showScreen("screen-lobby");
         return;
       }
