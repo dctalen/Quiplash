@@ -44,6 +44,16 @@
       z-index: 0;
     }
 
+    body.is-phone-controller #bg-spinner-stage {
+      display: none !important;
+    }
+
+    @media (max-width: 768px), (orientation: portrait) {
+      body:not(.is-tv-host):not(.is-host-landscape) #bg-spinner-stage {
+        display: none !important;
+      }
+    }
+
     .wheel-rays {
       position: absolute;
       width: 120vmax;
@@ -318,6 +328,9 @@
       <div class="flex items-center gap-2">
         <button id="toggle-sound-btn" type="button" class="text-xs px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-[#ffe600] font-bold">
           🔊 SFX Aan
+        </button>
+        <button id="toggle-remote-btn" type="button" class="hidden text-xs px-2.5 py-1 rounded-full bg-[#ffe600] text-[#0d061c] font-black">
+          🎮 Remote
         </button>
         <button id="replay-intro-btn" type="button" class="hidden text-xs px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-[#ffe600] font-bold">
           ▶ Filmpje
@@ -777,6 +790,20 @@
         </button>
       </div>
     </section>
+
+    <!-- Host-afstandsbediening (alleen zichtbaar op telefoon als remote actief is) -->
+    <div id="phone-remote-bar" class="hidden relative z-10 rounded-2xl bg-[#0d061c]/95 border-3 border-[#ffe600] p-3 space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] uppercase tracking-wider font-black text-[#ffe600]">📱 Host-afstandsbediening</span>
+        <button id="remote-close-btn" type="button" class="text-[11px] px-2 py-0.5 rounded-lg bg-white/15 text-white font-bold">Verberg</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="remote-skip-write-btn" type="button" class="py-2 px-2 rounded-xl bg-[#00e5ff] text-[#0d061c] text-xs font-black qp-btn">Naar stemmen</button>
+        <button id="remote-reveal-btn" type="button" class="py-2 px-2 rounded-xl bg-[#ffe600] text-[#0d061c] text-xs font-black qp-btn">Toon uitslag</button>
+        <button id="remote-next-match-btn" type="button" class="py-2 px-2 rounded-xl bg-[#7cff3a] text-[#0d061c] text-xs font-black qp-btn">Volgende duel</button>
+        <button id="remote-next-round-btn" type="button" class="py-2 px-2 rounded-xl bg-[#ff2a85] text-white text-xs font-black qp-btn">Volgende ronde</button>
+      </div>
+    </div>
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1061,10 +1088,24 @@
       "screen-vote", "screen-reveal", "screen-lash-vote", "screen-scores", "screen-los"
     ];
 
+    function syncSpinnerVisibility() {
+      const isLandscape = window.matchMedia("(orientation: landscape)").matches;
+      const isPhone = window.matchMedia("(max-width: 768px), (orientation: portrait)").matches;
+      const keepForHost = !!state.isTVHost || (!!state.isHost && isLandscape);
+
+      document.body.classList.toggle("is-tv-host", !!state.isTVHost);
+      document.body.classList.toggle("is-host-landscape", keepForHost);
+      document.body.classList.toggle("is-phone-controller", !keepForHost && (isPhone || !!state.roomCode));
+    }
+    window.addEventListener("resize", syncSpinnerVisibility);
+    window.addEventListener("orientationchange", syncSpinnerVisibility);
+    syncSpinnerVisibility();
+
     function showScreen(id) {
       ALL_SCREENS.forEach(s => $(s).classList.add("hidden"));
       $(id).classList.remove("hidden");
       document.body.classList.toggle("is-home", id === "screen-home");
+      syncSpinnerVisibility();
     }
 
     function buildDrinkPenalties(room, m, aVotes, bVotes, totalVotes, isJinx, isQuiplash) {
@@ -1095,6 +1136,43 @@
       if (m.bSafety && bVotes === 0) lines.push(`Safety Quip-faler: +1 slok voor ${bName}`);
 
       return lines;
+    }
+
+    // Host-afstandsbediening (telefoon -> TV/laptop)
+    let remoteBarOpen = false;
+    let lastRemoteTs = 0;
+
+    function sendRemoteAction(action) {
+      if (!state.roomRef || !state.currentRoom) return;
+      SFX.click();
+      state.roomRef.child("remoteCmd").set({ action, ts: Date.now() });
+    }
+
+    $("toggle-remote-btn")?.addEventListener("click", () => {
+      SFX.click();
+      remoteBarOpen = !remoteBarOpen;
+      $("phone-remote-bar").classList.toggle("hidden", !remoteBarOpen);
+    });
+    $("remote-close-btn")?.addEventListener("click", () => {
+      remoteBarOpen = false;
+      $("phone-remote-bar").classList.add("hidden");
+    });
+    $("remote-skip-write-btn")?.addEventListener("click", () => sendRemoteAction("skip-write"));
+    $("remote-reveal-btn")?.addEventListener("click", () => sendRemoteAction("reveal"));
+    $("remote-next-match-btn")?.addEventListener("click", () => sendRemoteAction("next-match"));
+    $("remote-next-round-btn")?.addEventListener("click", () => sendRemoteAction("next-round"));
+
+    function attachRemoteListener() {
+      if (!state.roomRef || !state.isTVHost) return;
+      state.roomRef.child("remoteCmd").on("value", (snap) => {
+        const cmd = snap.val();
+        if (!cmd || !cmd.ts || cmd.ts <= lastRemoteTs) return;
+        lastRemoteTs = cmd.ts;
+        if (cmd.action === "skip-write") $("host-skip-write-btn")?.click();
+        if (cmd.action === "reveal") $("host-reveal-btn")?.click();
+        if (cmd.action === "next-match") $("host-next-match-btn")?.click();
+        if (cmd.action === "next-round") $("host-scores-next-btn")?.click();
+      });
     }
 
     function spawnFloatingEmote(emoji) {
@@ -1273,12 +1351,14 @@
       $("role-badge").classList.toggle("hidden", !isTV);
       $("my-avatar-badge").classList.toggle("hidden", isTV);
       $("my-avatar-badge").classList.toggle("flex", !isTV);
+      $("toggle-remote-btn")?.classList.toggle("hidden", !!isTV);
       if (!isTV) {
         $("my-avatar-mini").innerHTML = renderAvatarSVG(avatarId, 24, "");
         $("my-name-label").textContent = name;
       }
       $("replay-intro-btn").classList.remove("hidden");
       $("leave-room-btn").classList.remove("hidden");
+      syncSpinnerVisibility();
     }
 
     function clearRoomSession() {
@@ -1297,12 +1377,16 @@
       state.lastRenderedPhaseKey = "";
       state.lastQrCode = "";
       state.autoRevealingKey = "";
+      remoteBarOpen = false;
       $("header-timer").classList.add("hidden");
       $("role-badge").classList.add("hidden");
+      $("toggle-remote-btn")?.classList.add("hidden");
+      $("phone-remote-bar")?.classList.add("hidden");
       $("my-avatar-badge").classList.add("hidden");
       $("my-avatar-badge").classList.remove("flex");
       $("replay-intro-btn").classList.add("hidden");
       $("leave-room-btn").classList.add("hidden");
+      syncSpinnerVisibility();
       showScreen("screen-home");
     }
 
@@ -1575,6 +1659,7 @@
 
     function listenRoom() {
       attachReactionListener();
+      attachRemoteListener();
       state.roomRef.on("value", (snap) => {
         const data = snap.val();
         if (!data) return;
