@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PARTY HUB — WHIPLASH 3 &amp; LAST ONE STANDING</title>
+  <title>PARTY HUB — WHIPLASH 3, LOS, KLETSPOT &amp; BUSSEN</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
@@ -221,6 +221,22 @@
       box-shadow: 0 6px 0 var(--qp-ink);
     }
 
+    .playing-card {
+      background: #fff9e6;
+      color: var(--qp-ink);
+      border: 3px solid var(--qp-ink);
+      box-shadow: 0 4px 0 var(--qp-ink);
+      border-radius: 0.75rem;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .playing-card.face-down {
+      background: linear-gradient(135deg, #ff2a85, #7c1960);
+      color: #ffe600;
+    }
+    .playing-card.red-suit {
+      color: #d90429;
+    }
+
     .spotlight-beam {
       position: absolute;
       top: -80px;
@@ -320,25 +336,28 @@
 
     <!-- Top Bar -->
     <div class="flex flex-wrap items-center justify-between gap-2 relative z-10">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ffe600] text-[#0d061c] border-2 border-[#0d061c] text-xs font-black tracking-wider uppercase">
+      <div class="inline-flex flex-wrap items-center gap-1.5 px-3 py-1 rounded-full bg-[#ffe600] text-[#0d061c] border-2 border-[#0d061c] text-xs font-black tracking-wider uppercase shrink-0">
         <span id="top-mode-label">PARTY HUB · 18+ · MAX 12</span>
         <span id="role-badge" class="hidden px-2 py-0.5 rounded-full bg-[#ff2a85] text-white font-black">TV</span>
         <span id="header-timer" class="hidden px-2 py-0.5 rounded-full bg-[#00e5ff] text-[#0d061c] font-mono font-black">0s</span>
       </div>
-      <div class="flex items-center gap-2">
-        <button id="toggle-sound-btn" type="button" class="text-xs px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-[#ffe600] font-bold">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="toggle-sound-btn" type="button" class="shrink-0 whitespace-nowrap text-xs px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-[#ffe600] font-bold">
           🔊 SFX Aan
         </button>
-        <button id="toggle-remote-btn" type="button" class="hidden text-xs px-2.5 py-1 rounded-full bg-[#ffe600] text-[#0d061c] font-black">
+        <button id="open-cards-top-btn" type="button" class="shrink-0 whitespace-nowrap text-xs px-2.5 py-1 rounded-full bg-[#00e5ff] text-[#0d061c] font-black border-2 border-[#0d061c]">
+          🚌 Kaarten
+        </button>
+        <button id="toggle-remote-btn" type="button" class="hidden shrink-0 whitespace-nowrap text-xs px-2.5 py-1 rounded-full bg-[#ffe600] text-[#0d061c] font-black">
           🎮 Remote
         </button>
-        <button id="replay-intro-btn" type="button" class="hidden text-xs px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-[#ffe600] font-bold">
+        <button id="replay-intro-btn" type="button" class="hidden shrink-0 whitespace-nowrap text-xs px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-[#ffe600] font-bold">
           ▶ Filmpje
         </button>
-        <button id="leave-room-btn" type="button" class="hidden text-xs px-2.5 py-1 rounded-full bg-[#ff2a85]/30 hover:bg-[#ff2a85]/50 border border-[#ff2a85] text-white font-bold">
+        <button id="leave-room-btn" type="button" class="hidden shrink-0 whitespace-nowrap text-xs px-2.5 py-1 rounded-full bg-[#ff2a85]/30 hover:bg-[#ff2a85]/50 border border-[#ff2a85] text-white font-bold">
           Verlaat
         </button>
-        <div id="my-avatar-badge" class="hidden items-center gap-2 px-3 py-1 rounded-full bg-[#0d061c]/90 border-2 border-[#00e5ff] text-xs">
+        <div id="my-avatar-badge" class="hidden shrink-0 items-center gap-2 px-3 py-1 rounded-full bg-[#0d061c]/90 border-2 border-[#00e5ff] text-xs">
           <span id="my-avatar-mini"></span>
           <span id="my-name-label" class="font-extrabold text-[#00e5ff]"></span>
         </div>
@@ -348,28 +367,37 @@
     <!-- Titel -->
     <div class="text-center space-y-1 relative z-10">
       <h1 id="main-title" class="text-5xl sm:text-7xl qp-logo leading-none">PARTY HUB</h1>
-      <p id="main-subtitle" class="text-[#fff9e6]/85 text-sm font-bold tracking-wide">Kies WHIPLASH 3 of LAST ONE STANDING — telefoon + TV.</p>
+      <p id="main-subtitle" class="text-[#fff9e6]/85 text-sm font-bold tracking-wide">Kies WHIPLASH 3, LAST ONE STANDING of PARTY CARDS.</p>
     </div>
 
     <!-- 1. HOME -->
     <section id="screen-home" class="space-y-5 relative z-10">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
         <button type="button" data-game-mode="whiplash"
-          class="game-mode-card text-left p-4 rounded-2xl bg-[#0d061c]/90 border-4 border-[#ffe600] transition">
-          <div class="flex items-center justify-between">
-            <span class="font-display text-2xl text-[#ffe600]">WHIPLASH 3</span>
-            <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#ff2a85] text-white font-black">DUELS</span>
+          class="game-mode-card text-left p-3.5 rounded-2xl bg-[#0d061c]/90 border-4 border-[#ffe600] transition">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-display text-xl text-[#ffe600]">WHIPLASH 3</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#ff2a85] text-white font-black">DUELS</span>
           </div>
-          <p class="text-xs text-purple-100/80 font-bold mt-1">Safety Quips, Thriplash &amp; Last Lash finale.</p>
+          <p class="text-[11px] text-purple-100/80 font-bold mt-1">Safety Quips, Thriplash &amp; Last Lash.</p>
         </button>
 
         <button type="button" data-game-mode="los"
-          class="game-mode-card text-left p-4 rounded-2xl bg-[#0d061c]/70 border-3 border-white/25 hover:border-[#00e5ff] transition">
-          <div class="flex items-center justify-between">
-            <span class="font-display text-2xl text-[#00e5ff]">LAST ONE STANDING</span>
-            <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#7cff3a] text-[#0d061c] font-black">AFVAL</span>
+          class="game-mode-card text-left p-3.5 rounded-2xl bg-[#0d061c]/70 border-3 border-white/25 hover:border-[#00e5ff] transition">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-display text-xl text-[#00e5ff]">LOS</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#7cff3a] text-[#0d061c] font-black">AFVAL</span>
           </div>
-          <p class="text-xs text-purple-100/80 font-bold mt-1">Om de beurt een categorie. Dubbel of te laat = AF!</p>
+          <p class="text-[11px] text-purple-100/80 font-bold mt-1">Categorie, beurten &amp; afvallen.</p>
+        </button>
+
+        <button type="button" id="home-open-cards-btn"
+          class="text-left p-3.5 rounded-2xl bg-[#0d061c]/70 border-3 border-white/25 hover:border-[#ff2a85] transition">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-display text-xl text-[#ff2a85]">PARTY CARDS</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#ffe600] text-[#0d061c] font-black">18+</span>
+          </div>
+          <p class="text-[11px] text-purple-100/80 font-bold mt-1">Spicy Kletspot &amp; Bussen.</p>
         </button>
       </div>
 
@@ -791,6 +819,107 @@
       </div>
     </section>
 
+    <!-- 10. PARTY CARDS (SPICY KLETSPOT MET NAMEN + BUSSEN MET 4 VOORRONDEN) -->
+    <section id="screen-cards" class="hidden space-y-5 relative z-10">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex gap-2">
+          <button id="tab-kletspot" type="button" class="px-4 py-2 rounded-xl bg-[#ffe600] text-[#0d061c] text-sm qp-btn">🫙 Spicy Kletspot</button>
+          <button id="tab-bussen" type="button" class="px-4 py-2 rounded-xl bg-[#00e5ff] text-[#0d061c] text-sm qp-btn">🚌 Bussen</button>
+        </div>
+        <button id="back-to-home-from-cards" type="button" class="px-3 py-2 rounded-xl bg-white/15 border border-white/25 text-xs font-black">← Terug</button>
+      </div>
+
+      <!-- Spelersnamen voor persoonlijke Kletspot-vragen -->
+      <div class="rounded-2xl bg-[#0d061c]/85 border-2 border-[#ffe600]/50 p-3 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs uppercase font-black text-[#ffe600]">Spelers aan tafel (voor {naam})</span>
+          <label class="inline-flex items-center gap-1.5 text-xs font-bold text-purple-100 cursor-pointer">
+            <input id="klet-turn-mode" type="checkbox" class="accent-[#ffe600]" />
+            Om de beurt
+          </label>
+        </div>
+        <div class="flex gap-2">
+          <input id="klet-player-input" type="text" maxlength="16" placeholder="Naam toevoegen (bijv. Thomas)..."
+            class="flex-1 bg-[#fff9e6] text-[#0d061c] font-bold text-xs border-2 border-[#0d061c] rounded-xl px-3 py-2" />
+          <button id="klet-player-add" type="button" class="px-3 py-2 rounded-xl bg-[#ffe600] text-[#0d061c] text-xs font-black qp-btn">
+            + Speler
+          </button>
+        </div>
+        <div id="klet-players-list" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Spicy Kletspot -->
+      <div id="view-kletspot" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#0d061c]/80 border-2 border-white/15 p-3">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-cat="all" class="klet-cat px-3 py-1 rounded-full bg-[#ff2a85] text-white text-xs font-black">Alles</button>
+            <button type="button" data-cat="spicy" class="klet-cat px-3 py-1 rounded-full bg-white/15 text-white text-xs font-black">18+ Spicy</button>
+            <button type="button" data-cat="opdracht" class="klet-cat px-3 py-1 rounded-full bg-white/15 text-white text-xs font-black">Opdrachten</button>
+            <button type="button" data-cat="wie" class="klet-cat px-3 py-1 rounded-full bg-white/15 text-white text-xs font-black">Wie in de groep</button>
+          </div>
+          <span id="klet-remaining" class="text-xs font-mono font-black text-[#00e5ff]">0 over</span>
+        </div>
+
+        <div class="rounded-3xl bg-[#fff9e6] text-[#0d061c] border-4 border-[#0d061c] shadow-[0_7px_0_#0d061c] p-6 min-h-[190px] flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <span id="klet-tag" class="px-3 py-1 rounded-full bg-[#0d061c] text-[#ffe600] text-xs font-black uppercase">18+ SPICY</span>
+            <span id="klet-sips" class="px-3 py-1 rounded-full bg-[#ff2a85] text-white text-xs font-black">2 slokken</span>
+          </div>
+          <p id="klet-text" class="font-display text-2xl sm:text-3xl leading-snug text-center">Druk op "Trek briefje" om te beginnen.</p>
+          <p class="text-xs font-bold text-slate-600 text-center">Geen antwoord? 3 slokken of Atje.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button id="klet-draw" type="button" class="sm:col-span-2 py-4 rounded-2xl bg-[#ffe600] text-[#0d061c] text-xl qp-btn">TREK BRIEFJE</button>
+          <button id="klet-reset" type="button" class="py-4 rounded-2xl bg-white/15 text-white text-sm font-black border-2 border-white/25">Pot schudden</button>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="klet-custom" type="text" maxlength="140" placeholder="Eigen spicy briefje (gebruik {naam} voor speler)..."
+            class="flex-1 bg-[#fff9e6] text-[#0d061c] font-bold text-sm border-3 border-[#0d061c] rounded-xl px-3 py-2" />
+          <button id="klet-add" type="button" class="px-4 py-2 rounded-xl bg-[#7cff3a] text-[#0d061c] text-sm qp-btn">+ Toevoegen</button>
+        </div>
+      </div>
+
+      <!-- Bussen: 4 voorrondes + Piramide + De Bus -->
+      <div id="view-bussen" class="hidden space-y-4">
+        <div id="bus-warmup-panel" class="rounded-3xl bg-[#0d061c]/90 border-3 border-[#ffe600] p-4 space-y-3 text-center">
+          <div class="flex items-center justify-between text-xs font-black">
+            <span id="bus-round-title" class="text-[#ffe600] uppercase">Ronde 1/4: Rood of Zwart</span>
+            <span id="bus-round-sips" class="text-[#7cff3a]">1 slok</span>
+          </div>
+          <div id="bus-hand-cards" class="flex justify-center gap-2 flex-wrap min-h-[76px]"></div>
+          <p id="bus-warmup-msg" class="text-xs sm:text-sm font-bold text-purple-100">Rood of zwart?</p>
+          <div id="bus-warmup-choices" class="grid grid-cols-2 gap-2.5"></div>
+          <button id="bus-warmup-next-player" type="button" class="w-full py-2.5 rounded-xl bg-white/15 border border-white/25 text-xs font-black text-[#00e5ff]">
+            Volgende speler (nieuwe hand)
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#0d061c]/80 border-2 border-white/15 p-3">
+          <span class="text-xs font-bold text-[#ffe600]">Piramide: onder = 1 slok · top = 5 slokken</span>
+          <div class="flex gap-2">
+            <button id="bus-open-ride" type="button" class="px-3 py-1.5 rounded-xl bg-[#ff2a85] text-white text-xs font-black">Naar De Bus</button>
+            <button id="bus-reset" type="button" class="px-3 py-1.5 rounded-xl bg-[#7cff3a] text-[#0d061c] text-xs font-black">Nieuwe piramide</button>
+          </div>
+        </div>
+        <div id="bus-pyramid" class="space-y-2.5 overflow-x-auto pb-2"></div>
+
+        <div id="bus-ride-panel" class="hidden rounded-3xl bg-[#0d061c]/90 border-3 border-[#00e5ff] p-5 space-y-4 text-center">
+          <div class="flex items-center justify-between text-xs font-black">
+            <span class="text-[#00e5ff] uppercase">🚌 De Bus (5 op een rij)</span>
+            <span id="bus-streak" class="text-[#ffe600]">0 / 5 goed</span>
+          </div>
+          <div id="bus-line-cards" class="flex justify-center gap-2 flex-wrap"></div>
+          <p id="bus-ride-msg" class="font-bold text-sm text-purple-100">Raad of de volgende kaart hoger of lager is.</p>
+          <div class="grid grid-cols-2 gap-3">
+            <button id="bus-higher" type="button" class="py-3 rounded-2xl bg-[#7cff3a] text-[#0d061c] text-lg qp-btn">▲ HOGER</button>
+            <button id="bus-lower" type="button" class="py-3 rounded-2xl bg-[#ff2a85] text-white text-lg qp-btn">▼ LAGER</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Host-afstandsbediening (alleen zichtbaar op telefoon als remote actief is) -->
     <div id="phone-remote-bar" class="hidden relative z-10 rounded-2xl bg-[#0d061c]/95 border-3 border-[#ffe600] p-3 space-y-2">
       <div class="flex items-center justify-between">
@@ -1020,6 +1149,26 @@
       "Dit was pijnlijk. HAHAHA de lul — Atje Atje Atje Atje"
     ];
 
+    const KLET_CARDS = [
+      { cat: "spicy", sips: 2, text: "{naam}, wat is het meest gênante bericht dat je ooit per ongeluk naar de verkeerde stuurde?" },
+      { cat: "spicy", sips: 3, text: "{naam}, noem één iemand aan tafel met wie je stiekem wel een beschuitje zou eten." },
+      { cat: "spicy", sips: 2, text: "{naam}, wat was je slechtste dating-actie ooit?" },
+      { cat: "wie", sips: 2, text: "Wijs aan: wie is de grootste kroegtijger na {naam}?" },
+      { cat: "wie", sips: 2, text: "Wie aan tafel zou {naam} als eerste bellen als je midden in de nacht vastzit?" },
+      { cat: "wie", sips: 3, text: "Wie in deze groep zou {naam} het snelst meenemen naar een onbewoond eiland?" },
+      { cat: "opdracht", sips: 3, text: "{naam}, laat de persoon links van je jouw laatste zoekopdracht beoordelen (of 3 slokken)." },
+      { cat: "opdracht", sips: 2, text: "{naam}, verdeel 5 slokken over de tafel met één smoes waarom." }
+    ];
+
+    const SUITS = [
+      { sym: "♥", red: true },
+      { sym: "♦", red: true },
+      { sym: "♠", red: false },
+      { sym: "♣", red: false }
+    ];
+    const RANKS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+    const RANK_LABEL = { 11: "B", 12: "V", 13: "H", 14: "A" };
+
     const CUTSCENE_SCRIPTS = {
       1: [
         { headline: "RONDE 1: GEEN GENADE!", sub: "Twee prompts, nul genade. Typ iets dat beter is dan 'mijn advocaat zegt nee'.", stage: "duel" },
@@ -1080,12 +1229,24 @@
       lastQrCode: "",
       submitting: false,
       autoRevealingKey: "",
-      usedSafetyIndices: new Set()
+      usedSafetyIndices: new Set(),
+      kletCat: "all",
+      kletDeck: [],
+      kletCustom: [],
+      kletPlayers: [],
+      kletTurnIdx: 0,
+      warmupRound: 1,
+      warmupHand: [],
+      warmupSeenSuits: new Set(),
+      warmupDeck: [],
+      pyramid: [],
+      rideCards: []
     };
 
     const ALL_SCREENS = [
       "screen-home", "screen-lobby", "screen-cutscene", "screen-write",
-      "screen-vote", "screen-reveal", "screen-lash-vote", "screen-scores", "screen-los"
+      "screen-vote", "screen-reveal", "screen-lash-vote", "screen-scores",
+      "screen-los", "screen-cards"
     ];
 
     function syncSpinnerVisibility() {
@@ -1107,6 +1268,256 @@
       document.body.classList.toggle("is-home", id === "screen-home");
       syncSpinnerVisibility();
     }
+
+    function openCardsScreen() {
+      SFX.click();
+      showScreen("screen-cards");
+      $("main-title").textContent = "PARTY CARDS";
+      $("main-subtitle").textContent = "Spicy Kletspot met namen & Bussen met 4 voorrondes.";
+    }
+    $("open-cards-top-btn").addEventListener("click", openCardsScreen);
+    $("home-open-cards-btn").addEventListener("click", openCardsScreen);
+    $("back-to-home-from-cards").addEventListener("click", () => {
+      SFX.click();
+      if (state.currentRoom) renderRoom(state.currentRoom);
+      else {
+        showScreen("screen-home");
+        syncGameModeUI(state.selectedGameMode);
+      }
+    });
+    $("tab-kletspot").addEventListener("click", () => {
+      SFX.click();
+      $("view-kletspot").classList.remove("hidden");
+      $("view-bussen").classList.add("hidden");
+    });
+    $("tab-bussen").addEventListener("click", () => {
+      SFX.click();
+      $("view-bussen").classList.remove("hidden");
+      $("view-kletspot").classList.add("hidden");
+    });
+
+    // Party Cards: Spelersnamen + Spicy Kletspot
+    function renderKletPlayers() {
+      $("klet-players-list").innerHTML = state.kletPlayers.map((name, i) => `
+        <button type="button" data-idx="${i}" class="klet-p-chip px-2.5 py-1 rounded-full bg-[#ff2a85] text-white text-xs font-black">
+          ${escapeHtml(name)} ×
+        </button>
+      `).join("");
+      $("klet-players-list").querySelectorAll(".klet-p-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.kletPlayers.splice(Number(btn.dataset.idx), 1);
+          renderKletPlayers();
+        });
+      });
+    }
+
+    function addKletPlayerFromInput() {
+      const name = $("klet-player-input").value.trim();
+      if (!name) return;
+      SFX.click();
+      state.kletPlayers.push(name);
+      $("klet-player-input").value = "";
+      renderKletPlayers();
+    }
+    $("klet-player-add").addEventListener("click", addKletPlayerFromInput);
+    $("klet-player-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addKletPlayerFromInput();
+    });
+
+    function pickKletPlayer() {
+      if (!state.kletPlayers.length) return "Iemand aan tafel";
+      if ($("klet-turn-mode").checked) {
+        const name = state.kletPlayers[state.kletTurnIdx % state.kletPlayers.length];
+        state.kletTurnIdx += 1;
+        return name;
+      }
+      return state.kletPlayers[Math.floor(Math.random() * state.kletPlayers.length)];
+    }
+
+    function buildKletDeck() {
+      const all = [...KLET_CARDS, ...state.kletCustom].filter(c => state.kletCat === "all" || c.cat === state.kletCat);
+      state.kletDeck = shuffle(all);
+      $("klet-remaining").textContent = `${state.kletDeck.length} over`;
+    }
+    document.querySelectorAll(".klet-cat").forEach(btn => {
+      btn.addEventListener("click", () => {
+        SFX.click();
+        state.kletCat = btn.dataset.cat;
+        document.querySelectorAll(".klet-cat").forEach(b => {
+          b.className = "klet-cat px-3 py-1 rounded-full text-xs font-black " + (b.dataset.cat === state.kletCat ? "bg-[#ff2a85] text-white" : "bg-white/15 text-white");
+        });
+        buildKletDeck();
+      });
+    });
+    $("klet-draw").addEventListener("click", () => {
+      if (!state.kletDeck.length) buildKletDeck();
+      const c = state.kletDeck.pop();
+      if (!c) return;
+      SFX.click();
+      const naam = pickKletPlayer();
+      $("klet-tag").textContent = c.cat.toUpperCase();
+      $("klet-sips").textContent = `${c.sips} slokken`;
+      $("klet-text").textContent = c.text.replaceAll("{naam}", naam);
+      $("klet-remaining").textContent = `${state.kletDeck.length} over`;
+    });
+    $("klet-reset").addEventListener("click", () => {
+      SFX.click();
+      buildKletDeck();
+      $("klet-text").textContent = "Pot geschud!";
+    });
+    $("klet-add").addEventListener("click", () => {
+      const txt = $("klet-custom").value.trim();
+      if (!txt) return;
+      SFX.lock();
+      state.kletCustom.push({ cat: "spicy", sips: 2, text: txt });
+      $("klet-custom").value = "";
+      buildKletDeck();
+    });
+
+    // Party Cards: Bussen (4 voorrondes + Piramide + De Bus)
+    function makeCardDeck() {
+      const d = [];
+      for (const r of RANKS) {
+        for (const s of SUITS) {
+          d.push({ rank: r, label: RANK_LABEL[r] || String(r), sym: s.sym, red: s.red, revealed: false });
+        }
+      }
+      return shuffle(d);
+    }
+
+    function resetWarmup() {
+      state.warmupDeck = makeCardDeck();
+      state.warmupRound = 1;
+      state.warmupHand = [];
+      state.warmupSeenSuits = new Set();
+      renderWarmup();
+    }
+
+    function renderWarmup() {
+      const meta = {
+        1: { title: "Ronde 1/4: Rood of Zwart", sips: "1 slok", prompt: "Rood of zwart?" },
+        2: { title: "Ronde 2/4: Hoger of Lager", sips: "2 slokken", prompt: "Hoger of lager dan kaart 1?" },
+        3: { title: "Ronde 3/4: Binnen of Buiten", sips: "3 slokken", prompt: "Tussen kaart 1 & 2 (binnen) of erbuiten?" },
+        4: { title: "Ronde 4/4: Heb je hem al?", sips: "4 slokken", prompt: "Heb je deze suit (♥ ♦ ♠ ♣) al in je hand?" }
+      }[state.warmupRound] || { title: "Voorrondes klaar!", sips: "Klaar", prompt: "Ga door naar de piramide of De Bus." };
+
+      $("bus-round-title").textContent = meta.title;
+      $("bus-round-sips").textContent = meta.sips;
+      $("bus-warmup-msg").textContent = meta.prompt;
+      $("bus-hand-cards").innerHTML = state.warmupHand.map(c => `
+        <div class="playing-card ${c.red ? "red-suit" : ""} w-12 h-16 flex flex-col items-center justify-center font-black">
+          <span class="text-base leading-none">${c.label}</span><span class="text-sm leading-none">${c.sym}</span>
+        </div>
+      `).join("");
+
+      const choices = {
+        1: [["red", "🟥 ROOD"], ["black", "⬛ ZWART"]],
+        2: [["high", "▲ HOGER"], ["low", "▼ LAGER"]],
+        3: [["in", "↔ BINNEN"], ["out", "⇄ ERBUITEN"]],
+        4: [["yes", "✓ HEB IK AL"], ["no", "✕ NIEUW"]]
+      }[state.warmupRound] || [];
+
+      $("bus-warmup-choices").innerHTML = choices.map(([val, label]) => `
+        <button type="button" data-guess="${val}" class="bus-guess py-2.5 rounded-xl bg-[#ffe600] text-[#0d061c] text-xs font-black qp-btn">${label}</button>
+      `).join("");
+
+      $("bus-warmup-choices").querySelectorAll(".bus-guess").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!state.warmupDeck.length) state.warmupDeck = makeCardDeck();
+          const card = state.warmupDeck.pop();
+          const r = state.warmupRound;
+          const guess = btn.dataset.guess;
+          let ok = false;
+          if (r === 1) {
+            ok = guess === "red" ? card.red : !card.red;
+          } else if (r === 2) {
+            const prev = state.warmupHand[0];
+            ok = prev && card.rank !== prev.rank && (guess === "high" ? card.rank > prev.rank : card.rank < prev.rank);
+          } else if (r === 3) {
+            const [a, b] = state.warmupHand;
+            const inside = a && b && card.rank > Math.min(a.rank, b.rank) && card.rank < Math.max(a.rank, b.rank);
+            ok = guess === "in" ? inside : !inside;
+          } else if (r === 4) {
+            const had = state.warmupSeenSuits.has(card.sym);
+            ok = guess === "yes" ? had : !had;
+          }
+          state.warmupSeenSuits.add(card.sym);
+          state.warmupHand.push(card);
+          state.warmupRound = r < 4 ? r + 1 : 5;
+          if (ok) SFX.win(); else SFX.jinx();
+          renderWarmup();
+          $("bus-warmup-msg").textContent = `${card.label}${card.sym} — ${ok ? `Goed! Deel ${r} slok${r > 1 ? "ken" : ""} uit.` : `Fout! Neem ${r} slok${r > 1 ? "ken" : ""}.`}`;
+        });
+      });
+    }
+    $("bus-warmup-next-player").addEventListener("click", () => { SFX.click(); resetWarmup(); });
+
+    function buildPyramid() {
+      const d = makeCardDeck();
+      state.pyramid = [5, 4, 3, 2, 1].map(count => Array.from({ length: count }, () => ({ ...d.pop() })));
+      $("bus-ride-panel").classList.add("hidden");
+      renderPyramid();
+    }
+    function renderPyramid() {
+      const displayRows = [...state.pyramid].reverse();
+      const maxRow = state.pyramid.length - 1;
+      $("bus-pyramid").innerHTML = displayRows.map((cards, idxFromTop) => {
+        const origRow = maxRow - idxFromTop;
+        const sips = origRow + 1;
+        return `
+          <div class="flex items-center justify-center gap-2">
+            <span class="text-[11px] font-black text-[#ffe600] w-14 text-right">${sips} slok</span>
+            ${cards.map((c, cIdx) => `
+              <button type="button" onclick="flipPyramidCard(${origRow},${cIdx})"
+                class="playing-card ${c.revealed ? (c.red ? "red-suit" : "") : "face-down"} w-12 h-16 flex flex-col items-center justify-center font-black">
+                ${c.revealed ? `<span class="text-lg leading-none">${c.label}</span><span class="text-base leading-none">${c.sym}</span>` : `<span class="text-xl">🚌</span>`}
+              </button>
+            `).join("")}
+          </div>
+        `;
+      }).join("");
+    }
+    window.flipPyramidCard = (row, col) => {
+      if (state.pyramid[row]?.[col]) { SFX.click(); state.pyramid[row][col].revealed = true; renderPyramid(); }
+    };
+    function startRide() {
+      const d = makeCardDeck();
+      state.rideCards = [{ ...d.pop(), revealed: true }];
+      $("bus-ride-panel").classList.remove("hidden");
+      $("bus-ride-msg").textContent = "Raad of de volgende kaart hoger of lager is.";
+      renderRide();
+    }
+    function renderRide() {
+      $("bus-streak").textContent = `${state.rideCards.length - 1} / 5 goed`;
+      $("bus-line-cards").innerHTML = state.rideCards.map(c => `
+        <div class="playing-card ${c.red ? "red-suit" : ""} w-12 h-16 flex flex-col items-center justify-center font-black">
+          <span class="text-lg leading-none">${c.label}</span><span class="text-base leading-none">${c.sym}</span>
+        </div>
+      `).join("");
+    }
+    function guessRide(dir) {
+      const d = makeCardDeck();
+      const prev = state.rideCards[state.rideCards.length - 1];
+      const next = { ...d.pop(), revealed: true };
+      const ok = next.rank !== prev.rank && (dir === "high" ? next.rank > prev.rank : next.rank < prev.rank);
+      if (ok) {
+        SFX.win();
+        state.rideCards.push(next);
+        $("bus-ride-msg").textContent = state.rideCards.length >= 6 ? "🎉 Bus gehaald!" : `Goed! ${next.label}${next.sym}`;
+      } else {
+        SFX.jinx();
+        $("bus-ride-msg").textContent = `Fout (${next.label}${next.sym}) — 3 slokken & opnieuw.`;
+        state.rideCards = [next];
+      }
+      renderRide();
+    }
+    $("bus-reset").addEventListener("click", () => { SFX.click(); buildPyramid(); });
+    $("bus-open-ride").addEventListener("click", () => { SFX.click(); startRide(); });
+    $("bus-higher").addEventListener("click", () => guessRide("high"));
+    $("bus-lower").addEventListener("click", () => guessRide("low"));
+    buildKletDeck();
+    resetWarmup();
+    buildPyramid();
 
     function buildDrinkPenalties(room, m, aVotes, bVotes, totalVotes, isJinx, isQuiplash) {
       if (!room?.drinkMode) return [];
@@ -1388,6 +1799,7 @@
       $("leave-room-btn").classList.add("hidden");
       syncSpinnerVisibility();
       showScreen("screen-home");
+      syncGameModeUI(state.selectedGameMode);
     }
 
     function updateTimerDisplay(deadline) {
