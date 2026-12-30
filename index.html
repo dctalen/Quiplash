@@ -819,7 +819,7 @@
       </div>
     </section>
 
-    <!-- 10. PARTY CARDS (SPICY KLETSPOT MET NAMEN + BUSSEN MET 4 VOORRONDEN) -->
+    <!-- 10. PARTY CARDS (SPICY KLETSPOT MET NAMEN + BUSSEN MET 3 FASEN) -->
     <section id="screen-cards" class="hidden space-y-5 relative z-10">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex gap-2">
@@ -829,10 +829,10 @@
         <button id="back-to-home-from-cards" type="button" class="px-3 py-2 rounded-xl bg-white/15 border border-white/25 text-xs font-black">← Terug</button>
       </div>
 
-      <!-- Spelersnamen voor persoonlijke Kletspot-vragen -->
+      <!-- Spelersnamen voor persoonlijke Kletspot-vragen & Bussen-handen -->
       <div class="rounded-2xl bg-[#0d061c]/85 border-2 border-[#ffe600]/50 p-3 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs uppercase font-black text-[#ffe600]">Spelers aan tafel (voor {naam})</span>
+          <span class="text-xs uppercase font-black text-[#ffe600]">Spelers aan tafel (voor {naam} &amp; Bussen)</span>
           <label class="inline-flex items-center gap-1.5 text-xs font-bold text-purple-100 cursor-pointer">
             <input id="klet-turn-mode" type="checkbox" class="accent-[#ffe600]" />
             Om de beurt
@@ -881,37 +881,97 @@
         </div>
       </div>
 
-      <!-- Bussen: 4 voorrondes + Piramide + De Bus -->
+      <!-- Bussen: Fase 1 (4 rondes), Fase 2 (Piramide + matchen), Fase 3 (De Bus) -->
       <div id="view-bussen" class="hidden space-y-4">
         <div id="bus-warmup-panel" class="rounded-3xl bg-[#0d061c]/90 border-3 border-[#ffe600] p-4 space-y-3 text-center">
-          <div class="flex items-center justify-between text-xs font-black">
-            <span id="bus-round-title" class="text-[#ffe600] uppercase">Ronde 1/4: Rood of Zwart</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-black">
+            <span id="bus-round-title" class="text-[#ffe600] uppercase">Fase 1 · Ronde 1/4: Rood of Zwart</span>
             <span id="bus-round-sips" class="text-[#7cff3a]">1 slok</span>
           </div>
-          <div id="bus-hand-cards" class="flex justify-center gap-2 flex-wrap min-h-[76px]"></div>
-          <p id="bus-warmup-msg" class="text-xs sm:text-sm font-bold text-purple-100">Rood of zwart?</p>
+
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <select id="bus-active-player"
+              class="bg-[#fff9e6] text-[#0d061c] font-black text-xs border-2 border-[#0d061c] rounded-xl px-3 py-2">
+              <option value="Speler 1">Speler 1</option>
+            </select>
+            <button id="bus-sync-names" type="button"
+              class="px-3 py-2 rounded-xl bg-white/15 border border-white/25 text-xs font-black text-[#ffe600]">
+              Namen uit Kletspot
+            </button>
+            <button id="bus-clear-hands" type="button"
+              class="px-3 py-2 rounded-xl bg-[#ff2a85]/30 border border-[#ff2a85] text-xs font-black text-white">
+              Wis handen
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3 text-[11px] font-bold text-purple-100">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input id="bus-r4-variant" type="checkbox" class="accent-[#ffe600]" checked />
+              Ronde 4: "Heb je hem al?" (uit = soort raden ♥♦♠♣)
+            </label>
+          </div>
+
+          <div class="space-y-1">
+            <p class="text-[11px] uppercase font-black text-[#00e5ff]">
+              Hand van <span id="bus-active-name-label">Speler 1</span>
+            </p>
+            <div id="bus-hand-cards" class="flex justify-center gap-2 flex-wrap min-h-[76px]"></div>
+          </div>
+
+          <p id="bus-warmup-msg" class="text-xs sm:text-sm font-bold text-purple-100">Rood of zwart? Goed = uitdelen (verdelen mag), fout = zelf drinken.</p>
           <div id="bus-warmup-choices" class="grid grid-cols-2 gap-2.5"></div>
-          <button id="bus-warmup-next-player" type="button" class="w-full py-2.5 rounded-xl bg-white/15 border border-white/25 text-xs font-black text-[#00e5ff]">
-            Volgende speler (nieuwe hand)
-          </button>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="bus-warmup-next-player" type="button" class="py-2.5 rounded-xl bg-white/15 border border-white/25 text-xs font-black text-[#00e5ff]">
+              Volgende speler
+            </button>
+            <button id="bus-warmup-restart-round" type="button" class="py-2.5 rounded-xl bg-white/10 border border-white/20 text-xs font-black text-purple-100">
+              Reset ronde huidige speler
+            </button>
+          </div>
+
+          <div id="bus-player-hands-overview" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left pt-1"></div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#0d061c]/80 border-2 border-white/15 p-3">
-          <span class="text-xs font-bold text-[#ffe600]">Piramide: onder = 1 slok · top = 5 slokken</span>
-          <div class="flex gap-2">
+          <span class="text-xs font-bold text-[#ffe600]">Fase 2 · Piramide: onder = 1 slok · top = 5 slokken</span>
+          <div class="flex flex-wrap gap-2">
+            <button id="bus-calc-loser" type="button" class="px-3 py-1.5 rounded-xl bg-[#00e5ff] text-[#0d061c] text-xs font-black">Wie de bus in?</button>
             <button id="bus-open-ride" type="button" class="px-3 py-1.5 rounded-xl bg-[#ff2a85] text-white text-xs font-black">Naar De Bus</button>
             <button id="bus-reset" type="button" class="px-3 py-1.5 rounded-xl bg-[#7cff3a] text-[#0d061c] text-xs font-black">Nieuwe piramide</button>
           </div>
         </div>
+        <div id="bus-pyramid-match-msg" class="hidden rounded-2xl bg-[#0d061c]/90 border-2 border-[#7cff3a] p-3 text-center text-xs font-bold text-white space-y-2"></div>
         <div id="bus-pyramid" class="space-y-2.5 overflow-x-auto pb-2"></div>
 
         <div id="bus-ride-panel" class="hidden rounded-3xl bg-[#0d061c]/90 border-3 border-[#00e5ff] p-5 space-y-4 text-center">
-          <div class="flex items-center justify-between text-xs font-black">
-            <span class="text-[#00e5ff] uppercase">🚌 De Bus (5 op een rij)</span>
-            <span id="bus-streak" class="text-[#ffe600]">0 / 5 goed</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-black">
+            <span class="text-[#00e5ff] uppercase">Fase 3 · 🚌 De Bus (<span id="bus-driver-name">Buschauffeur</span>)</span>
+            <span id="bus-streak" class="text-[#ffe600]">0 / 6 goed · Fouten: 0/5</span>
           </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] font-bold text-purple-100">
+            <label class="inline-flex items-center gap-1">
+              Lengte:
+              <select id="bus-ride-length" class="bg-[#fff9e6] text-[#0d061c] font-black rounded-lg px-2 py-1 border border-[#0d061c]">
+                <option value="5">5 kaarten</option>
+                <option value="6" selected>6 kaarten</option>
+                <option value="7">7 kaarten</option>
+              </select>
+            </label>
+            <label class="inline-flex items-center gap-1">
+              Noodrem:
+              <select id="bus-emergency-limit" class="bg-[#fff9e6] text-[#0d061c] font-black rounded-lg px-2 py-1 border border-[#0d061c]">
+                <option value="0">Uit</option>
+                <option value="3">3 fouten</option>
+                <option value="5" selected>5 fouten</option>
+                <option value="7">7 fouten</option>
+              </select>
+            </label>
+          </div>
+
           <div id="bus-line-cards" class="flex justify-center gap-2 flex-wrap"></div>
-          <p id="bus-ride-msg" class="font-bold text-sm text-purple-100">Raad of de volgende kaart hoger of lager is.</p>
+          <p id="bus-ride-msg" class="font-bold text-sm text-purple-100">Raad of de volgende kaart hoger of lager is (paal = fout).</p>
           <div class="grid grid-cols-2 gap-3">
             <button id="bus-higher" type="button" class="py-3 rounded-2xl bg-[#7cff3a] text-[#0d061c] text-lg qp-btn">▲ HOGER</button>
             <button id="bus-lower" type="button" class="py-3 rounded-2xl bg-[#ff2a85] text-white text-lg qp-btn">▼ LAGER</button>
@@ -920,7 +980,7 @@
       </div>
     </section>
 
-    <!-- Host-afstandsbediening (alleen zichtbaar op telefoon als remote actief is) -->
+    <!-- Host-afstandsbediening -->
     <div id="phone-remote-bar" class="hidden relative z-10 rounded-2xl bg-[#0d061c]/95 border-3 border-[#ffe600] p-3 space-y-2">
       <div class="flex items-center justify-between">
         <span class="text-[11px] uppercase tracking-wider font-black text-[#ffe600]">📱 Host-afstandsbediening</span>
@@ -1202,6 +1262,12 @@
     const $ = (id) => document.getElementById(id);
     const uid = "p_" + Math.random().toString(36).slice(2, 10);
 
+    const BUS_DEFAULT_PLAYERS = ["Speler 1", "Speler 2"];
+    const busPlayersState = new Map();
+    let busActivePlayer = BUS_DEFAULT_PLAYERS[0];
+    let busRideFails = 0;
+    let busRideTarget = 6;
+
     const state = {
       selectedGameMode: "whiplash",
       selectedAvatar: AVATARS[0].id,
@@ -1235,9 +1301,6 @@
       kletCustom: [],
       kletPlayers: [],
       kletTurnIdx: 0,
-      warmupRound: 1,
-      warmupHand: [],
-      warmupSeenSuits: new Set(),
       warmupDeck: [],
       pyramid: [],
       rideCards: []
@@ -1273,7 +1336,9 @@
       SFX.click();
       showScreen("screen-cards");
       $("main-title").textContent = "PARTY CARDS";
-      $("main-subtitle").textContent = "Spicy Kletspot met namen & Bussen met 4 voorrondes.";
+      $("main-subtitle").textContent = "Spicy Kletspot met namen & Bussen in 3 fasen.";
+      syncBusPlayerSelect();
+      renderWarmup();
     }
     $("open-cards-top-btn").addEventListener("click", openCardsScreen);
     $("home-open-cards-btn").addEventListener("click", openCardsScreen);
@@ -1294,6 +1359,8 @@
       SFX.click();
       $("view-bussen").classList.remove("hidden");
       $("view-kletspot").classList.add("hidden");
+      syncBusPlayerSelect();
+      renderWarmup();
     });
 
     // Party Cards: Spelersnamen + Spicy Kletspot
@@ -1307,6 +1374,8 @@
         btn.addEventListener("click", () => {
           state.kletPlayers.splice(Number(btn.dataset.idx), 1);
           renderKletPlayers();
+          syncBusPlayerSelect();
+          renderBusHandsOverview();
         });
       });
     }
@@ -1316,8 +1385,12 @@
       if (!name) return;
       SFX.click();
       state.kletPlayers.push(name);
+      ensureBusPlayer(name);
+      busActivePlayer = name;
       $("klet-player-input").value = "";
       renderKletPlayers();
+      syncBusPlayerSelect();
+      renderWarmup();
     }
     $("klet-player-add").addEventListener("click", addKletPlayerFromInput);
     $("klet-player-input").addEventListener("keydown", (e) => {
@@ -1374,7 +1447,7 @@
       buildKletDeck();
     });
 
-    // Party Cards: Bussen (4 voorrondes + Piramide + De Bus)
+    // Party Cards: Bussen (Fase 1: 4 rondes, Fase 2: Piramide + matchen, Fase 3: De Bus)
     function makeCardDeck() {
       const d = [];
       for (const r of RANKS) {
@@ -1385,26 +1458,102 @@
       return shuffle(d);
     }
 
-    function resetWarmup() {
-      state.warmupDeck = makeCardDeck();
-      state.warmupRound = 1;
-      state.warmupHand = [];
-      state.warmupSeenSuits = new Set();
+    function ensureBusPlayer(name) {
+      if (!busPlayersState.has(name)) {
+        busPlayersState.set(name, { round: 1, hand: [], seenSuits: new Set() });
+      }
+      return busPlayersState.get(name);
+    }
+
+    function getBusPlayerNames() {
+      const fromKlet = state.kletPlayers.filter(Boolean);
+      const base = fromKlet.length ? fromKlet : [...busPlayersState.keys()];
+      const list = base.length ? [...new Set(base)] : [...BUS_DEFAULT_PLAYERS];
+      list.forEach(n => ensureBusPlayer(n));
+      if (!list.includes(busActivePlayer)) busActivePlayer = list[0];
+      return list;
+    }
+
+    function syncBusPlayerSelect() {
+      const names = getBusPlayerNames();
+      const sel = $("bus-active-player");
+      if (!sel) return;
+      sel.innerHTML = names.map(n => `<option value="${escapeHtml(n)}" ${n === busActivePlayer ? "selected" : ""}>${escapeHtml(n)}</option>`).join("");
+    }
+
+    function renderBusHandsOverview() {
+      const names = getBusPlayerNames();
+      const wrap = $("bus-player-hands-overview");
+      if (!wrap) return;
+      wrap.innerHTML = names.map(name => {
+        const p = ensureBusPlayer(name);
+        const isCurrent = name === busActivePlayer;
+        const totalVal = p.hand.reduce((sum, c) => sum + c.rank, 0);
+        const cardsHtml = p.hand.length
+          ? p.hand.map(c => `
+              <span class="playing-card ${c.red ? "red-suit" : ""} inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[11px] font-black">
+                ${c.label}${c.sym}
+              </span>
+            `).join("")
+          : `<span class="text-[11px] text-purple-200/60 font-bold">Geen kaarten over</span>`;
+        return `
+          <div class="rounded-2xl p-2.5 border-2 ${isCurrent ? "bg-[#ffe600]/15 border-[#ffe600]" : "bg-[#1b0942]/80 border-white/15"}">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <button type="button" data-bus-select="${escapeHtml(name)}" class="text-xs font-black text-[#ffe600] underline-offset-2 hover:underline">
+                ${escapeHtml(name)}
+              </button>
+              <span class="text-[10px] font-mono font-black text-[#00e5ff]">${p.round <= 4 ? `R${p.round}/4` : `${p.hand.length} krt · ${totalVal} pt`}</span>
+            </div>
+            <div class="flex flex-wrap gap-1">${cardsHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      wrap.querySelectorAll("[data-bus-select]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          SFX.click();
+          busActivePlayer = btn.dataset.busSelect;
+          syncBusPlayerSelect();
+          renderWarmup();
+        });
+      });
+    }
+
+    function resetWarmup(keepExistingHands = false) {
+      if (!keepExistingHands) {
+        state.warmupDeck = makeCardDeck();
+        busPlayersState.clear();
+      } else if (!state.warmupDeck.length) {
+        state.warmupDeck = makeCardDeck();
+      }
+      syncBusPlayerSelect();
       renderWarmup();
     }
 
     function renderWarmup() {
-      const meta = {
-        1: { title: "Ronde 1/4: Rood of Zwart", sips: "1 slok", prompt: "Rood of zwart?" },
-        2: { title: "Ronde 2/4: Hoger of Lager", sips: "2 slokken", prompt: "Hoger of lager dan kaart 1?" },
-        3: { title: "Ronde 3/4: Binnen of Buiten", sips: "3 slokken", prompt: "Tussen kaart 1 & 2 (binnen) of erbuiten?" },
-        4: { title: "Ronde 4/4: Heb je hem al?", sips: "4 slokken", prompt: "Heb je deze suit (♥ ♦ ♠ ♣) al in je hand?" }
-      }[state.warmupRound] || { title: "Voorrondes klaar!", sips: "Klaar", prompt: "Ga door naar de piramide of De Bus." };
+      const pState = ensureBusPlayer(busActivePlayer);
+      const r = pState.round;
+      const c0 = pState.hand[0];
+      const useHaveItVariant = $("bus-r4-variant")?.checked !== false;
 
+      const meta = {
+        1: { title: "Fase 1 · Ronde 1/4: Rood of Zwart", sips: "1 slok", prompt: `${busActivePlayer}: Rood of zwart?` },
+        2: { title: "Fase 1 · Ronde 2/4: Hoger of Lager", sips: "2 slokken", prompt: `${busActivePlayer}: Hoger of lager dan ${c0 ? `${c0.label}${c0.sym}` : "kaart 1"}? (paal = fout)` },
+        3: { title: "Fase 1 · Ronde 3/4: Binnen of Buiten", sips: "3 slokken", prompt: `${busActivePlayer}: Binnen of buiten je eerste twee kaarten? (op de rand = fout)` },
+        4: {
+          title: useHaveItVariant ? "Fase 1 · Ronde 4/4: Heb je hem al?" : "Fase 1 · Ronde 4/4: Kies de soort",
+          sips: "4 slokken",
+          prompt: useHaveItVariant
+            ? `${busActivePlayer}: Heb je deze soort (♥ ♦ ♠ ♣) al in je hand?`
+            : `${busActivePlayer}: Welke soort wordt het?`
+        }
+      }[r] || { title: "Fase 1 klaar!", sips: "Klaar", prompt: `${busActivePlayer} heeft 4 kaarten. Door naar Fase 2 (Piramide).` };
+
+      $("bus-active-name-label").textContent = busActivePlayer;
       $("bus-round-title").textContent = meta.title;
       $("bus-round-sips").textContent = meta.sips;
       $("bus-warmup-msg").textContent = meta.prompt;
-      $("bus-hand-cards").innerHTML = state.warmupHand.map(c => `
+      $("bus-hand-cards").innerHTML = pState.hand.map(c => `
         <div class="playing-card ${c.red ? "red-suit" : ""} w-12 h-16 flex flex-col items-center justify-center font-black">
           <span class="text-base leading-none">${c.label}</span><span class="text-sm leading-none">${c.sym}</span>
         </div>
@@ -1414,8 +1563,10 @@
         1: [["red", "🟥 ROOD"], ["black", "⬛ ZWART"]],
         2: [["high", "▲ HOGER"], ["low", "▼ LAGER"]],
         3: [["in", "↔ BINNEN"], ["out", "⇄ ERBUITEN"]],
-        4: [["yes", "✓ HEB IK AL"], ["no", "✕ NIEUW"]]
-      }[state.warmupRound] || [];
+        4: useHaveItVariant
+          ? [["yes", "✓ HEB IK AL"], ["no", "✕ NIEUW"]]
+          : [["♥", "♥ HARTEN"], ["♦", "♦ RUITEN"], ["♠", "♠ SCHOPPEN"], ["♣", "♣ KLAVEREN"]]
+      }[r] || [];
 
       $("bus-warmup-choices").innerHTML = choices.map(([val, label]) => `
         <button type="button" data-guess="${val}" class="bus-guess py-2.5 rounded-xl bg-[#ffe600] text-[#0d061c] text-xs font-black qp-btn">${label}</button>
@@ -1423,39 +1574,71 @@
 
       $("bus-warmup-choices").querySelectorAll(".bus-guess").forEach(btn => {
         btn.addEventListener("click", () => {
+          const cur = ensureBusPlayer(busActivePlayer);
+          if (cur.round > 4) return;
           if (!state.warmupDeck.length) state.warmupDeck = makeCardDeck();
           const card = state.warmupDeck.pop();
-          const r = state.warmupRound;
+          const roundNum = cur.round;
           const guess = btn.dataset.guess;
           let ok = false;
-          if (r === 1) {
+
+          if (roundNum === 1) {
             ok = guess === "red" ? card.red : !card.red;
-          } else if (r === 2) {
-            const prev = state.warmupHand[0];
+          } else if (roundNum === 2) {
+            const prev = cur.hand[0];
             ok = prev && card.rank !== prev.rank && (guess === "high" ? card.rank > prev.rank : card.rank < prev.rank);
-          } else if (r === 3) {
-            const [a, b] = state.warmupHand;
-            const inside = a && b && card.rank > Math.min(a.rank, b.rank) && card.rank < Math.max(a.rank, b.rank);
-            ok = guess === "in" ? inside : !inside;
-          } else if (r === 4) {
-            const had = state.warmupSeenSuits.has(card.sym);
-            ok = guess === "yes" ? had : !had;
+          } else if (roundNum === 3) {
+            const [a, b] = cur.hand;
+            const minR = Math.min(a.rank, b.rank);
+            const maxR = Math.max(a.rank, b.rank);
+            const inside = card.rank > minR && card.rank < maxR;
+            const onEdge = card.rank === minR || card.rank === maxR;
+            ok = !onEdge && (guess === "in" ? inside : !inside);
+          } else if (roundNum === 4) {
+            if (useHaveItVariant) {
+              const had = cur.seenSuits.has(card.sym);
+              ok = guess === "yes" ? had : !had;
+            } else {
+              ok = card.sym === guess;
+            }
           }
-          state.warmupSeenSuits.add(card.sym);
-          state.warmupHand.push(card);
-          state.warmupRound = r < 4 ? r + 1 : 5;
+
+          cur.seenSuits.add(card.sym);
+          cur.hand.push(card);
+          cur.round = roundNum < 4 ? roundNum + 1 : 5;
+
           if (ok) SFX.win(); else SFX.jinx();
           renderWarmup();
-          $("bus-warmup-msg").textContent = `${card.label}${card.sym} — ${ok ? `Goed! Deel ${r} slok${r > 1 ? "ken" : ""} uit.` : `Fout! Neem ${r} slok${r > 1 ? "ken" : ""}.`}`;
+          $("bus-warmup-msg").textContent = `${busActivePlayer} trekt ${card.label}${card.sym} — ${ok ? `Goed! Deel ${roundNum} slok${roundNum > 1 ? "ken" : ""} uit (verdelen mag).` : `Fout! Neem ${roundNum} slok${roundNum > 1 ? "ken" : ""}.`}`;
         });
       });
+
+      renderBusHandsOverview();
     }
-    $("bus-warmup-next-player").addEventListener("click", () => { SFX.click(); resetWarmup(); });
+
+    $("bus-r4-variant").addEventListener("change", () => { SFX.click(); renderWarmup(); });
+    $("bus-active-player").addEventListener("change", (e) => { SFX.click(); busActivePlayer = e.target.value; renderWarmup(); });
+    $("bus-sync-names").addEventListener("click", () => { SFX.click(); syncBusPlayerSelect(); renderWarmup(); });
+    $("bus-clear-hands").addEventListener("click", () => { SFX.click(); resetWarmup(false); });
+    $("bus-warmup-next-player").addEventListener("click", () => {
+      SFX.click();
+      const names = getBusPlayerNames();
+      const idx = names.indexOf(busActivePlayer);
+      busActivePlayer = names[(idx + 1) % names.length];
+      syncBusPlayerSelect();
+      renderWarmup();
+    });
+    $("bus-warmup-restart-round").addEventListener("click", () => {
+      SFX.click();
+      busPlayersState.set(busActivePlayer, { round: 1, hand: [], seenSuits: new Set() });
+      renderWarmup();
+    });
 
     function buildPyramid() {
       const d = makeCardDeck();
       state.pyramid = [5, 4, 3, 2, 1].map(count => Array.from({ length: count }, () => ({ ...d.pop() })));
       $("bus-ride-panel").classList.add("hidden");
+      $("bus-pyramid-match-msg").classList.add("hidden");
       renderPyramid();
     }
     function renderPyramid() {
@@ -1477,18 +1660,67 @@
         `;
       }).join("");
     }
-    window.flipPyramidCard = (row, col) => {
-      if (state.pyramid[row]?.[col]) { SFX.click(); state.pyramid[row][col].revealed = true; renderPyramid(); }
+    window.discardMatchingCard = (name, rank, sips) => {
+      const p = ensureBusPlayer(name);
+      const idx = p.hand.findIndex(c => c.rank === rank);
+      if (idx === -1) return;
+      SFX.win();
+      p.hand.splice(idx, 1);
+      renderBusHandsOverview();
+      $("bus-pyramid-match-msg").innerHTML = `<span>✅ ${escapeHtml(name)} legt een kaart af en deelt <strong>${sips} slok${sips > 1 ? "ken" : ""}</strong> uit (verdelen mag)!</span>`;
     };
+    window.flipPyramidCard = (row, col) => {
+      const card = state.pyramid[row]?.[col];
+      if (!card) return;
+      SFX.click();
+      card.revealed = true;
+      renderPyramid();
+
+      const sips = row + 1;
+      const matches = getBusPlayerNames().filter(n => ensureBusPlayer(n).hand.some(c => c.rank === card.rank));
+      const box = $("bus-pyramid-match-msg");
+      box.classList.remove("hidden");
+      if (matches.length) {
+        box.innerHTML = `
+          <div>Omgedraaid: <strong>${card.label}${card.sym}</strong> (${sips} slok${sips > 1 ? "ken" : ""}) — Match bij:</div>
+          <div class="flex flex-wrap justify-center gap-1.5">
+            ${matches.map(n => `<button type="button" onclick="discardMatchingCard('${escapeHtml(n)}', ${card.rank}, ${sips})" class="px-2.5 py-1 rounded-lg bg-[#7cff3a] text-[#0d061c] font-black text-xs">${escapeHtml(n)}: leg af</button>`).join("")}
+          </div>
+        `;
+      } else {
+        box.innerHTML = `Omgedraaid: <strong>${card.label}${card.sym}</strong> (${sips} slok${sips > 1 ? "ken" : ""}) — Niemand heeft dezelfde waarde.`;
+      }
+    };
+    function getBusLoser() {
+      const names = getBusPlayerNames();
+      const sorted = names.map(name => {
+        const hand = ensureBusPlayer(name).hand;
+        return { name, count: hand.length, total: hand.reduce((s, c) => s + c.rank, 0) };
+      }).sort((a, b) => (b.count - a.count) || (b.total - a.total));
+      return sorted[0];
+    }
+    $("bus-calc-loser").addEventListener("click", () => {
+      SFX.jinx();
+      const loser = getBusLoser();
+      const box = $("bus-pyramid-match-msg");
+      box.classList.remove("hidden");
+      box.innerHTML = `🚌 <strong>${escapeHtml(loser.name)}</strong> gaat de bus in (${loser.count} kaart${loser.count === 1 ? "" : "en"} over, totaal ${loser.total} pt)!`;
+      $("bus-driver-name").textContent = loser.name;
+    });
     function startRide() {
+      const loser = getBusLoser();
+      $("bus-driver-name").textContent = loser ? loser.name : "Buschauffeur";
+      busRideTarget = Number($("bus-ride-length")?.value || 6);
+      busRideFails = 0;
       const d = makeCardDeck();
       state.rideCards = [{ ...d.pop(), revealed: true }];
       $("bus-ride-panel").classList.remove("hidden");
-      $("bus-ride-msg").textContent = "Raad of de volgende kaart hoger of lager is.";
+      $("bus-ride-msg").textContent = "Raad of de volgende kaart hoger of lager is (paal = fout).";
       renderRide();
     }
     function renderRide() {
-      $("bus-streak").textContent = `${state.rideCards.length - 1} / 5 goed`;
+      const limit = Number($("bus-emergency-limit")?.value || 0);
+      $("bus-streak").textContent = `${state.rideCards.length - 1} / ${busRideTarget} goed · Fouten: ${busRideFails}${limit ? `/${limit}` : ""}`;
       $("bus-line-cards").innerHTML = state.rideCards.map(c => `
         <div class="playing-card ${c.red ? "red-suit" : ""} w-12 h-16 flex flex-col items-center justify-center font-black">
           <span class="text-lg leading-none">${c.label}</span><span class="text-base leading-none">${c.sym}</span>
@@ -1499,15 +1731,26 @@
       const d = makeCardDeck();
       const prev = state.rideCards[state.rideCards.length - 1];
       const next = { ...d.pop(), revealed: true };
-      const ok = next.rank !== prev.rank && (dir === "high" ? next.rank > prev.rank : next.rank < prev.rank);
+      const isPaal = next.rank === prev.rank;
+      const ok = !isPaal && (dir === "high" ? next.rank > prev.rank : next.rank < prev.rank);
+      const limit = Number($("bus-emergency-limit")?.value || 0);
+
       if (ok) {
         SFX.win();
         state.rideCards.push(next);
-        $("bus-ride-msg").textContent = state.rideCards.length >= 6 ? "🎉 Bus gehaald!" : `Goed! ${next.label}${next.sym}`;
+        $("bus-ride-msg").textContent = state.rideCards.length >= busRideTarget + 1
+          ? "🎉 Bus gehaald! Je mag uitstappen!"
+          : `Goed! ${next.label}${next.sym}`;
       } else {
         SFX.jinx();
-        $("bus-ride-msg").textContent = `Fout (${next.label}${next.sym}) — 3 slokken & opnieuw.`;
+        busRideFails += 1;
+        const sips = state.rideCards.length;
         state.rideCards = [next];
+        if (limit > 0 && busRideFails >= limit) {
+          $("bus-ride-msg").textContent = `${isPaal ? "PAAL! " : ""}Fout (${next.label}${next.sym}) — ${sips} slokken. Noodrem bereikt (${busRideFails}/${limit}): je mag uitstappen!`;
+        } else {
+          $("bus-ride-msg").textContent = `${isPaal ? "PAAL! " : ""}Fout (${next.label}${next.sym}) — neem ${sips} slok${sips > 1 ? "ken" : ""} en opnieuw bij kaart 1.`;
+        }
       }
       renderRide();
     }
@@ -1516,7 +1759,7 @@
     $("bus-higher").addEventListener("click", () => guessRide("high"));
     $("bus-lower").addEventListener("click", () => guessRide("low"));
     buildKletDeck();
-    resetWarmup();
+    resetWarmup(false);
     buildPyramid();
 
     function buildDrinkPenalties(room, m, aVotes, bVotes, totalVotes, isJinx, isQuiplash) {
@@ -1549,7 +1792,7 @@
       return lines;
     }
 
-    // Host-afstandsbediening (telefoon -> TV/laptop)
+    // Host-afstandsbediening
     let remoteBarOpen = false;
     let lastRemoteTs = 0;
 
