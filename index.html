@@ -8,9 +8,6 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
 
-    /* =====================================================================
-       1. THEMA & BASISSTIJL
-       ===================================================================== */
     :root {
       --bg-deep: #090514;
       --bg-mid: #1a0b36;
@@ -33,7 +30,7 @@
     }
 
     .stage-panel {
-      background: rgba(16, 10, 32, 0.9);
+      background: rgba(16, 10, 32, 0.92);
       border: 3px solid rgba(255, 255, 255, 0.16);
       box-shadow:
         0 14px 0 rgba(0, 0, 0, 0.5),
@@ -70,9 +67,6 @@
       box-shadow: 0 6px 0 #090612;
     }
 
-    /* =====================================================================
-       2. PODIUM-LICHTEN & ANIMATIES
-       ===================================================================== */
     .spotlight-beam {
       position: absolute;
       top: -80px;
@@ -143,23 +137,27 @@
 </head>
 <body class="flex flex-col items-center justify-center p-3 sm:p-6">
 
-  <!-- Confetti Overlay -->
   <div id="confetti-layer"></div>
 
-  <!-- Hoofdcontainer -->
   <div class="w-full max-w-2xl stage-panel rounded-[2rem] p-5 sm:p-8 space-y-6 relative overflow-hidden">
     <div class="spotlight-beam spotlight-left"></div>
     <div class="spotlight-beam spotlight-right"></div>
 
-    <!-- Bovenbalk -->
+    <!-- Top Bar -->
     <div class="flex flex-wrap items-center justify-between gap-2 relative z-10">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/50 text-pink-200 text-xs font-bold tracking-wider uppercase">
-        <span>18+ Quiplash · Max 10</span>
+        <span>18+ Quiplash · Max 12</span>
         <span id="header-timer" class="hidden px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 font-mono font-black">0s</span>
       </div>
       <div class="flex items-center gap-2">
+        <button id="toggle-sound-btn" type="button" class="text-xs px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-cyan-200 font-bold">
+          🔊 SFX Aan
+        </button>
         <button id="replay-intro-btn" type="button" class="hidden text-xs px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-amber-200 font-bold">
           ▶ Filmpje
+        </button>
+        <button id="leave-room-btn" type="button" class="hidden text-xs px-2.5 py-1 rounded-full bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 font-bold">
+          Verlaat
         </button>
         <div id="my-avatar-badge" class="hidden items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 border border-white/15 text-xs">
           <span id="my-avatar-mini"></span>
@@ -173,12 +171,10 @@
       <h1 class="text-5xl sm:text-6xl font-bold tracking-tight title-pop bg-gradient-to-r from-[#ff2e93] via-[#ffd400] to-[#00f0ff] bg-clip-text text-transparent">
         WHIPLASH
       </h1>
-      <p class="text-purple-200/80 text-sm">Kies je poppetje (10 stuks!), schrijf de hardste punchlines &amp; pak de kroon.</p>
+      <p class="text-purple-200/80 text-sm">Twee antwoorden, één prompt, nul genade — pak de kroon.</p>
     </div>
 
-    <!-- =================================================================
-         SCHERM 1: HOME
-         ================================================================= -->
+    <!-- 1. HOME -->
     <section id="screen-home" class="space-y-5 relative z-10">
       <div class="space-y-2">
         <label class="text-xs uppercase tracking-wider text-purple-200/80 font-bold">Jouw naam</label>
@@ -188,10 +184,10 @@
 
       <div class="space-y-2.5">
         <div class="flex items-center justify-between">
-          <label class="text-xs uppercase tracking-wider text-purple-200/80 font-bold">Kies je poppetje (10)</label>
+          <label class="text-xs uppercase tracking-wider text-purple-200/80 font-bold">Kies je poppetje (12)</label>
           <span id="selected-avatar-name" class="text-xs font-bold text-[#ffd400]">Neon Blob</span>
         </div>
-        <div id="avatar-picker" class="grid grid-cols-5 gap-2"></div>
+        <div id="avatar-picker" class="grid grid-cols-4 sm:grid-cols-6 gap-2"></div>
       </div>
 
       <button id="create-room-btn" type="button"
@@ -216,9 +212,7 @@
       <p id="home-error" class="text-xs text-rose-300 hidden text-center font-semibold"></p>
     </section>
 
-    <!-- =================================================================
-         SCHERM 2: LOBBY
-         ================================================================= -->
+    <!-- 2. LOBBY -->
     <section id="screen-lobby" class="hidden space-y-5 relative z-10">
       <div class="p-4 rounded-3xl bg-slate-950/80 border-2 border-purple-400/35 text-center space-y-2">
         <p class="text-xs uppercase tracking-widest text-purple-200/70 font-bold">Kamercode</p>
@@ -228,12 +222,12 @@
             Kopieer
           </button>
         </div>
-        <p class="text-xs text-purple-200/70">Geschikt voor 2 t/m 10 spelers (vanaf 3 is het echte Quiplash-format compleet).</p>
+        <p class="text-xs text-purple-200/70">2 t/m 12 spelers (vanaf 3 is het echte Quiplash-format compleet).</p>
       </div>
 
       <div class="space-y-2.5">
         <p class="text-xs uppercase tracking-wider text-purple-200/80 font-bold">
-          Poppetjes op het podium (<span id="lobby-count">0</span>/10)
+          Poppetjes op het podium (<span id="lobby-count">0</span>/12)
         </p>
         <div id="lobby-players" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
       </div>
@@ -262,9 +256,7 @@
       </p>
     </section>
 
-    <!-- =================================================================
-         SCHERM 3: RONDE-FILMPJE / UITLEG
-         ================================================================= -->
+    <!-- 3. CUTSCENE -->
     <section id="screen-cutscene" class="hidden space-y-5 relative z-10 pop-in">
       <div class="flex items-center justify-between text-xs uppercase tracking-widest font-bold">
         <span id="cutscene-tag" class="px-3 py-1 rounded-full bg-[#ffd400] text-slate-950">SHOW-INTRO</span>
@@ -301,9 +293,7 @@
       </div>
     </section>
 
-    <!-- =================================================================
-         SCHERM 4: ANTWOORDEN SCHRIJVEN (Ronde 1, 2 & Last Lash)
-         ================================================================= -->
+    <!-- 4. WRITE -->
     <section id="screen-write" class="hidden space-y-5 relative z-10">
       <div class="flex items-center justify-between text-sm">
         <span id="write-round-badge" class="px-3 py-1 rounded-full bg-purple-500/25 border border-purple-300/40 text-purple-100 font-bold">Ronde 1</span>
@@ -336,9 +326,7 @@
       </button>
     </section>
 
-    <!-- =================================================================
-         SCHERM 5: STEMMEN (Duel A vs B)
-         ================================================================= -->
+    <!-- 5. VOTE -->
     <section id="screen-vote" class="hidden space-y-5 relative z-10">
       <div class="flex items-center justify-between text-sm">
         <span id="vote-round-badge" class="px-3 py-1 rounded-full bg-pink-500/25 border border-pink-300/40 text-pink-100 font-bold">Duel 1</span>
@@ -353,12 +341,12 @@
         <button id="vote-a" type="button"
           class="p-5 rounded-3xl bg-slate-950/90 border-2 border-[#00f0ff] hover:bg-cyan-500/15 disabled:opacity-45 disabled:cursor-not-allowed text-left space-y-2 comic-btn">
           <span class="inline-block text-xs font-black px-2.5 py-0.5 rounded-full bg-[#00f0ff] text-slate-950">OPTIE A</span>
-          <p id="answer-a-text" class="text-lg font-bold text-white"></p>
+          <p id="answer-a-text" class="text-lg font-bold text-white break-words"></p>
         </button>
         <button id="vote-b" type="button"
           class="p-5 rounded-3xl bg-slate-950/90 border-2 border-[#ff2e93] hover:bg-pink-500/15 disabled:opacity-45 disabled:cursor-not-allowed text-left space-y-2 comic-btn">
           <span class="inline-block text-xs font-black px-2.5 py-0.5 rounded-full bg-[#ff2e93] text-white">OPTIE B</span>
-          <p id="answer-b-text" class="text-lg font-bold text-white"></p>
+          <p id="answer-b-text" class="text-lg font-bold text-white break-words"></p>
         </button>
       </div>
 
@@ -369,9 +357,7 @@
       </button>
     </section>
 
-    <!-- =================================================================
-         SCHERM 6: DUEL-UITSLAG (Reveal)
-         ================================================================= -->
+    <!-- 6. REVEAL -->
     <section id="screen-reveal" class="hidden space-y-5 text-center relative z-10 pop-in">
       <div id="special-badge" class="hidden inline-block px-4 py-1.5 rounded-full font-black tracking-wider text-sm"></div>
       <h2 id="reveal-winner-text" class="text-3xl font-bold title-pop text-[#ffd400]"></h2>
@@ -385,7 +371,7 @@
               <p id="reveal-a-meta" class="text-xs text-purple-200/75"></p>
             </div>
           </div>
-          <p id="reveal-a-text" class="text-white font-bold text-lg"></p>
+          <p id="reveal-a-text" class="text-white font-bold text-lg break-words"></p>
           <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden">
             <div id="reveal-a-bar" class="h-full bg-[#00f0ff] vote-bar-fill" style="width: 0%"></div>
           </div>
@@ -399,7 +385,7 @@
               <p id="reveal-b-meta" class="text-xs text-purple-200/75"></p>
             </div>
           </div>
-          <p id="reveal-b-text" class="text-white font-bold text-lg"></p>
+          <p id="reveal-b-text" class="text-white font-bold text-lg break-words"></p>
           <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden">
             <div id="reveal-b-bar" class="h-full bg-[#ff2e93] vote-bar-fill" style="width: 0%"></div>
           </div>
@@ -412,9 +398,7 @@
       </button>
     </section>
 
-    <!-- =================================================================
-         SCHERM 7: LAST LASH FINALE (Stemmen)
-         ================================================================= -->
+    <!-- 7. LAST LASH VOTE -->
     <section id="screen-lash-vote" class="hidden space-y-5 relative z-10">
       <div class="flex items-center justify-between text-sm">
         <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200 font-black">LAST LASH FINALE</span>
@@ -429,9 +413,7 @@
       </button>
     </section>
 
-    <!-- =================================================================
-         SCHERM 8: TUSSENSTAND / EINDSTAND
-         ================================================================= -->
+    <!-- 8. SCORES -->
     <section id="screen-scores" class="hidden space-y-5 relative z-10 pop-in">
       <h2 id="scores-title" class="text-3xl font-bold text-center title-pop text-[#ffd400]">Tussenstand</h2>
       <div id="scores-list" class="space-y-2.5"></div>
@@ -440,7 +422,6 @@
         Volgende Ronde (Filmpje)
       </button>
     </section>
-
   </div>
 
   <!-- Firebase SDK (compat) -->
@@ -448,10 +429,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
-    /* =====================================================================
-       1. FIREBASE CONFIGURATIE & INSTELLINGEN
-       ===================================================================== */
-    const MAX_PLAYERS = 10;
+    const MAX_PLAYERS = 12;
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyAGJC84N7mkTIZbiaCH8WP4Xp2ljgSOZB0",
@@ -466,9 +444,43 @@
     firebase.initializeApp(FIREBASE_CONFIG);
     const db = firebase.database();
 
-    /* =====================================================================
-       2. AVATARS (10 UNIEKE POPPETJES)
-       ===================================================================== */
+    const SFX = (() => {
+      let ctx = null;
+      let enabled = true;
+      function ensureCtx() {
+        if (!enabled) return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+      function tone(freq, dur, type = "triangle", gainVal = 0.08, delay = 0) {
+        const c = ensureCtx();
+        if (!c) return;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+        g.gain.setValueAtTime(gainVal, c.currentTime + delay);
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + dur);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(c.currentTime + delay);
+        osc.stop(c.currentTime + delay + dur + 0.02);
+      }
+      return {
+        setEnabled(v) { enabled = v; },
+        isEnabled() { return enabled; },
+        click() { tone(520, 0.07, "sine", 0.06); },
+        lock() { tone(660, 0.09, "triangle", 0.08); tone(880, 0.14, "triangle", 0.08, 0.08); },
+        jinx() { tone(180, 0.25, "sawtooth", 0.09); tone(140, 0.35, "sawtooth", 0.09, 0.18); },
+        win() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.16, "triangle", 0.09, i * 0.08)); },
+        quiplash() { [587, 740, 880, 1175, 1480].forEach((f, i) => tone(f, 0.2, "square", 0.06, i * 0.07)); }
+      };
+    })();
+
     const AVATARS = [
       { id: "blob",    name: "Neon Blob", color: "#ff2e93", eye: "wide",    mouth: "grin",  hat: "none" },
       { id: "cyclops", name: "Kijker",    color: "#00f0ff", eye: "cyclops", mouth: "smirk", hat: "antenna" },
@@ -479,12 +491,21 @@
       { id: "mint",    name: "Frisje",    color: "#2dd4bf", eye: "cool",    mouth: "grin",  hat: "antenna" },
       { id: "cherry",  name: "Kersje",    color: "#fb7185", eye: "derp",    mouth: "smirk", hat: "crown" },
       { id: "ice",     name: "Wolkje",    color: "#38bdf8", eye: "sleepy",  mouth: "grin",  hat: "halo" },
-      { id: "bolt",    name: "Bliksem",   color: "#facc15", eye: "wide",    mouth: "smirk", hat: "bolt" }
+      { id: "bolt",    name: "Bliksem",   color: "#facc15", eye: "wide",    mouth: "smirk", hat: "bolt" },
+      { id: "shadow",  name: "Schaduw",   color: "#6366f1", eye: "cool",    mouth: "o",     hat: "horns" },
+      { id: "rose",    name: "Roosje",    color: "#f43f5e", eye: "sleepy",  mouth: "grin",  hat: "sprout" }
     ];
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function renderAvatarSVG(avatarId, size = 56, stateClass = "avatar-float", showCrown = false) {
       const av = AVATARS.find(a => a.id === avatarId) || AVATARS[0];
-
       const hats = {
         crown:   `<path d="M18 22 L24 9 L32 18 L40 7 L46 22 Z" fill="#ffd400" stroke="#090612" stroke-width="3" stroke-linejoin="round"/>`,
         horns:   `<path d="M17 24 Q10 10 20 8 Q23 16 25 22 Z M47 24 Q54 10 44 8 Q41 16 39 22 Z" fill="#ffd400" stroke="#090612" stroke-width="2.5"/>`,
@@ -494,7 +515,6 @@
         bolt:    `<path d="M35 4 L25 15 L31 15 L29 22 L40 11 L33 11 Z" fill="#ff2e93" stroke="#090612" stroke-width="2" stroke-linejoin="round"/>`,
         none:    ""
       };
-
       const eyes = {
         cyclops: `<circle cx="32" cy="34" r="9" fill="#fff" stroke="#090612" stroke-width="3"/><circle cx="34" cy="34" r="4" fill="#090612"/>`,
         cool:    `<rect x="16" y="29" width="13" height="8" rx="2" fill="#090612"/><rect x="35" y="29" width="13" height="8" rx="2" fill="#090612"/><line x1="29" y1="32" x2="35" y2="32" stroke="#090612" stroke-width="3"/>`,
@@ -502,13 +522,11 @@
         sleepy:  `<path d="M18 34 Q24 29 30 34 M34 34 Q40 29 46 34" fill="none" stroke="#090612" stroke-width="3.5" stroke-linecap="round"/>`,
         wide:    `<circle cx="24" cy="33" r="6.5" fill="#fff" stroke="#090612" stroke-width="2.5"/><circle cx="25" cy="33" r="3" fill="#090612"/><circle cx="40" cy="33" r="6.5" fill="#fff" stroke="#090612" stroke-width="2.5"/><circle cx="41" cy="33" r="3" fill="#090612"/>`
       };
-
       const mouths = {
         o:     `<ellipse cx="32" cy="48" rx="6" ry="7" fill="#090612"/>`,
         smirk: `<path d="M23 48 Q33 53 43 45" fill="none" stroke="#090612" stroke-width="3.5" stroke-linecap="round"/>`,
         grin:  `<path d="M21 45 Q32 57 43 45 Z" fill="#090612"/>`
       };
-
       const winCrown = showCrown
         ? `<path d="M16 14 L22 2 L32 11 L42 2 L48 14 Z" fill="#ffd400" stroke="#090612" stroke-width="3" stroke-linejoin="round"/>`
         : "";
@@ -525,9 +543,6 @@
       `;
     }
 
-    /* =====================================================================
-       3. PROMPTS & RONDE-FILMPJES (GENOEG VOOR 10 SPELERS)
-       ===================================================================== */
     const PROMPTS_NORMAL = [
       "De slechtste openingszin die je ooit in een kroeg kunt gebruiken.",
       "Wat je écht niet wilt horen van je tandarts.",
@@ -538,7 +553,9 @@
       "Een slechte slogan voor een rijschool.",
       "Wat een piloot nooit over de intercom moet zeggen.",
       "De slechtste superkracht die je maar kunt bedenken.",
-      "Wat je écht niet wilt vinden in je kapsalon."
+      "Wat je écht niet wilt vinden in je kapsalon.",
+      "De slechtste naam voor een sportschool.",
+      "Een belachelijke reden om een sollicitatiegesprek af te breken."
     ];
 
     const PROMPTS_SPICY = [
@@ -553,7 +570,9 @@
       "Een slechte safe word tijdens een gezellige avond.",
       "Wat de buurman hoort als de muren te dun zijn.",
       "De meest verdachte reden om meteen je telefoon om te draaien op tafel.",
-      "Iets dat je na drie biertjes altijd een goed idee vindt, maar de volgende ochtend niet."
+      "Iets dat je na drie biertjes altijd een goed idee vindt, maar de volgende ochtend niet.",
+      "De slechtste smoes als je betrapt wordt op het stelen van een bitterbal.",
+      "Wat je nooit moet appen naar de groepsapp na middernacht."
     ];
 
     const LAST_LASH_PROMPTS = [
@@ -588,43 +607,15 @@
 
     function renderCutsceneStage(stageType) {
       const stages = {
-        jinx: `
-          <div class="flex items-center gap-4 shake-jinx">
-            ${renderAvatarSVG("blob", 64, "")}
-            <div class="px-3 py-1.5 rounded-xl bg-rose-500 text-white font-black text-sm border-2 border-slate-950">JINX! 0 PT</div>
-            ${renderAvatarSVG("cyclops", 64, "")}
-          </div>`,
-        bonus: `
-          <div class="flex items-center gap-4">
-            ${renderAvatarSVG("crowny", 72, "avatar-win", true)}
-            <div class="px-4 py-2 rounded-2xl bg-[#ffd400] text-slate-950 font-black text-sm border-2 border-slate-950">⚡ QUIPLASH +500</div>
-          </div>`,
-        double: `
-          <div class="flex items-center gap-4">
-            ${renderAvatarSVG("flame", 66, "avatar-win")}
-            <div class="text-4xl font-black text-[#7dff4e] vs-pulse">2X PTS</div>
-            ${renderAvatarSVG("bolt", 66, "avatar-win")}
-          </div>`,
-        lash: `
-          <div class="flex items-center gap-3">
-            ${renderAvatarSVG("crowny", 56, "avatar-float")}
-            ${renderAvatarSVG("ice", 56, "avatar-win", true)}
-            ${renderAvatarSVG("mint", 56, "avatar-float")}
-            <span class="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">3 STEMMEN</span>
-          </div>`,
-        duel: `
-          <div class="flex items-center gap-4">
-            ${renderAvatarSVG("blob", 64, "avatar-float")}
-            <div class="text-3xl font-black text-[#ffd400] vs-pulse">VS</div>
-            ${renderAvatarSVG("lime", 64, "avatar-float")}
-          </div>`
+        jinx: `<div class="flex items-center gap-4 shake-jinx">${renderAvatarSVG("blob", 64, "")}<div class="px-3 py-1.5 rounded-xl bg-rose-500 text-white font-black text-sm border-2 border-slate-950">JINX! 0 PT</div>${renderAvatarSVG("cyclops", 64, "")}</div>`,
+        bonus: `<div class="flex items-center gap-4">${renderAvatarSVG("crowny", 72, "avatar-win", true)}<div class="px-4 py-2 rounded-2xl bg-[#ffd400] text-slate-950 font-black text-sm border-2 border-slate-950">⚡ QUIPLASH +500</div></div>`,
+        double: `<div class="flex items-center gap-4">${renderAvatarSVG("flame", 66, "avatar-win")}<div class="text-4xl font-black text-[#7dff4e] vs-pulse">2X PTS</div>${renderAvatarSVG("bolt", 66, "avatar-win")}</div>`,
+        lash: `<div class="flex items-center gap-3">${renderAvatarSVG("crowny", 56, "avatar-float")}${renderAvatarSVG("ice", 56, "avatar-win", true)}${renderAvatarSVG("mint", 56, "avatar-float")}<span class="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">3 STEMMEN</span></div>`,
+        duel: `<div class="flex items-center gap-4">${renderAvatarSVG("blob", 64, "avatar-float")}<div class="text-3xl font-black text-[#ffd400] vs-pulse">VS</div>${renderAvatarSVG("lime", 64, "avatar-float")}</div>`
       };
       return stages[stageType] || stages.duel;
     }
 
-    /* =====================================================================
-       4. APP-STATE & HULPFUNCTIES
-       ===================================================================== */
     const $ = (id) => document.getElementById(id);
     const uid = "p_" + Math.random().toString(36).slice(2, 10);
 
@@ -640,7 +631,9 @@
       cutsceneTimer: null,
       localSceneIdx: 0,
       lastRenderedPhaseKey: "",
-      lastConfettiKey: ""
+      lastRevealKey: "",
+      lastScoresKey: "",
+      submitting: false
     };
 
     const ALL_SCREENS = [
@@ -701,6 +694,24 @@
       $("my-avatar-mini").innerHTML = renderAvatarSVG(avatarId, 24, "");
       $("my-name-label").textContent = name;
       $("replay-intro-btn").classList.remove("hidden");
+      $("leave-room-btn").classList.remove("hidden");
+    }
+
+    function clearRoomSession() {
+      clearInterval(state.timerInterval);
+      clearInterval(state.cutsceneTimer);
+      if (state.roomRef) state.roomRef.off();
+      state.roomCode = null;
+      state.isHost = false;
+      state.roomRef = null;
+      state.currentRoom = null;
+      state.lastRenderedPhaseKey = "";
+      $("header-timer").classList.add("hidden");
+      $("my-avatar-badge").classList.add("hidden");
+      $("my-avatar-badge").classList.remove("flex");
+      $("replay-intro-btn").classList.add("hidden");
+      $("leave-room-btn").classList.add("hidden");
+      showScreen("screen-home");
     }
 
     function updateTimerDisplay(deadline) {
@@ -718,6 +729,8 @@
           clearInterval(state.timerInterval);
           if (state.isHost && state.currentRoom?.phase === "write") {
             state.roomRef.update({ phase: "vote", matchIdx: 0, deadline: null });
+          } else if (state.isHost && state.currentRoom?.phase === "lash-write") {
+            state.roomRef.update({ phase: "lash-vote", deadline: null });
           }
         }
       };
@@ -725,20 +738,18 @@
       state.timerInterval = setInterval(tick, 500);
     }
 
-    /* =====================================================================
-       5. AVATAR-KIEZER & CUTSCENE-BESTURING
-       ===================================================================== */
     function initAvatarPicker() {
       const wrap = $("avatar-picker");
       wrap.innerHTML = AVATARS.map(av => `
         <button type="button" data-avatar="${av.id}" title="${av.name}"
           class="avatar-choice p-1.5 rounded-2xl bg-slate-950/90 border-2 ${av.id === state.selectedAvatar ? "border-[#ffd400] scale-105" : "border-white/15"} flex items-center justify-center transition">
-          ${renderAvatarSVG(av.id, 40, "")}
+          ${renderAvatarSVG(av.id, 38, "")}
         </button>
       `).join("");
 
       wrap.querySelectorAll(".avatar-choice").forEach(btn => {
         btn.addEventListener("click", () => {
+          SFX.click();
           state.selectedAvatar = btn.dataset.avatar;
           const av = AVATARS.find(a => a.id === state.selectedAvatar);
           $("selected-avatar-name").textContent = av ? av.name : "";
@@ -785,9 +796,6 @@
       });
     }
 
-    /* =====================================================================
-       6. SPEL-LOGICA & FIREBASE ACTIES
-       ===================================================================== */
     function prepareRoundWithCutscene(roundNum, playersObj, isSpicy) {
       const pIds = shuffle(Object.keys(playersObj));
       const pool = shuffle(isSpicy ? [...PROMPTS_SPICY, ...PROMPTS_NORMAL] : [...PROMPTS_NORMAL]);
@@ -849,25 +857,41 @@
       const myVotes = { ...(room.lashVotes?.[uid] || {}) };
       const spent = Object.values(myVotes).reduce((a, b) => a + (Number(b) || 0), 0);
       if (spent >= 3) return;
+      SFX.click();
       myVotes[targetId] = (Number(myVotes[targetId]) || 0) + 1;
       state.roomRef.child(`lashVotes/${uid}`).set(myVotes);
     }
 
-    /* =====================================================================
-       7. KNOPPEN & EVENT LISTENERS
-       ===================================================================== */
+    $("toggle-sound-btn").addEventListener("click", () => {
+      const next = !SFX.isEnabled();
+      SFX.setEnabled(next);
+      $("toggle-sound-btn").textContent = next ? "🔊 SFX Aan" : "🔇 SFX Uit";
+      if (next) SFX.click();
+    });
+
+    $("leave-room-btn").addEventListener("click", async () => {
+      SFX.click();
+      if (state.roomRef) {
+        try { await state.roomRef.child("players/" + uid).remove(); } catch (_) {}
+      }
+      clearRoomSession();
+    });
+
     $("replay-intro-btn").addEventListener("click", () => {
+      SFX.click();
       showScreen("screen-cutscene");
       startCutsceneAutoplay(state.currentRoom?.round || 1);
     });
 
     $("cutscene-prev-btn").addEventListener("click", () => {
+      SFX.click();
       const scenes = CUTSCENE_SCRIPTS[state.currentRoom?.round || 1] || CUTSCENE_SCRIPTS[1];
       state.localSceneIdx = (state.localSceneIdx - 1 + scenes.length) % scenes.length;
       renderCutscene(state.currentRoom?.round || 1, state.localSceneIdx);
     });
 
     $("cutscene-skip-btn").addEventListener("click", () => {
+      SFX.click();
       clearInterval(state.cutsceneTimer);
       if (state.isHost && state.currentRoom?.phase === "cutscene") {
         finishCutsceneToWrite();
@@ -877,6 +901,7 @@
     });
 
     $("host-cutscene-go-btn").addEventListener("click", () => {
+      SFX.lock();
       if (state.isHost && state.currentRoom) finishCutsceneToWrite();
     });
 
@@ -884,6 +909,7 @@
       const name = $("player-name").value.trim();
       if (!name) return showError("Vul eerst jouw naam in.");
       $("home-error").classList.add("hidden");
+      SFX.lock();
 
       state.myName = name;
       state.isHost = true;
@@ -920,9 +946,10 @@
         const snap = await db.ref("rooms/" + code).get();
         if (!snap.exists()) return showError("Kamer niet gevonden.");
         const roomData = snap.val();
-        const count = Object.keys(roomData.players || {}).length;
-        if (count >= MAX_PLAYERS) return showError(`Deze kamer zit vol (max ${MAX_PLAYERS} spelers).`);
-
+        if (Object.keys(roomData.players || {}).length >= MAX_PLAYERS) {
+          return showError(`Deze kamer zit vol (max ${MAX_PLAYERS} spelers).`);
+        }
+        SFX.lock();
         state.myName = name;
         state.isHost = false;
         state.roomCode = code;
@@ -936,12 +963,14 @@
     });
 
     $("copy-code-btn").addEventListener("click", () => {
+      SFX.click();
       navigator.clipboard?.writeText(state.roomCode);
       $("copy-code-btn").textContent = "Gekopieerd!";
       setTimeout(() => ($("copy-code-btn").textContent = "Kopieer"), 1500);
     });
 
     $("toggle-spicy").addEventListener("click", () => {
+      SFX.click();
       state.spicyMode = !state.spicyMode;
       $("toggle-spicy").textContent = state.spicyMode ? "18+ Spicy: AAN" : "18+ Spicy: UIT";
       if (state.roomRef && state.isHost) state.roomRef.update({ spicy: state.spicyMode });
@@ -950,32 +979,42 @@
     $("start-game-btn").addEventListener("click", () => {
       if (!state.currentRoom) return;
       const pIds = Object.keys(state.currentRoom.players || {});
-      if (pIds.length < 2) return alert("Minimaal 2 spelers nodig (3 t/m 10 voor het echte Quiplash-gevoel)!");
+      if (pIds.length < 2) return alert("Minimaal 2 spelers nodig (3 t/m 12 voor het echte Quiplash-gevoel)!");
+      SFX.lock();
       const timerSec = parseInt($("timer-select").value, 10);
       state.roomRef.update({ timerSec });
       prepareRoundWithCutscene(1, state.currentRoom.players, state.currentRoom.spicy);
     });
 
     $("auto-fill-btn").addEventListener("click", () => {
+      SFX.click();
       document.querySelectorAll(".quiplash-input").forEach(inp => {
         inp.value = AUTO_ANSWERS[Math.floor(Math.random() * AUTO_ANSWERS.length)];
       });
     });
 
     $("submit-answers-btn").addEventListener("click", async () => {
-      if (state.currentRoom.phase === "lash-write") {
-        const val = ($("lash-input")?.value || "").trim() || "Geen commentaar.";
-        await state.roomRef.child(`lashSubmissions/${uid}`).set(val);
-        return;
-      }
-      const inputs = document.querySelectorAll(".quiplash-input");
-      for (const inp of inputs) {
-        const text = inp.value.trim() || "Geen commentaar.";
-        await state.roomRef.child(`matches/${inp.dataset.match}/${inp.dataset.slot}Text`).set(text);
+      if (state.submitting) return;
+      state.submitting = true;
+      SFX.lock();
+      try {
+        if (state.currentRoom.phase === "lash-write") {
+          const val = ($("lash-input")?.value || "").trim() || "Geen commentaar.";
+          await state.roomRef.child(`lashSubmissions/${uid}`).set(val);
+          return;
+        }
+        const inputs = document.querySelectorAll(".quiplash-input");
+        for (const inp of inputs) {
+          const text = inp.value.trim() || "Geen commentaar.";
+          await state.roomRef.child(`matches/${inp.dataset.match}/${inp.dataset.slot}Text`).set(text);
+        }
+      } finally {
+        state.submitting = false;
       }
     });
 
     $("host-skip-write-btn").addEventListener("click", () => {
+      SFX.click();
       if (state.currentRoom.phase === "lash-write") {
         state.roomRef.update({ phase: "lash-vote", deadline: null });
       } else {
@@ -986,12 +1025,14 @@
     $("vote-a").addEventListener("click", () => {
       const m = state.currentRoom.matches[state.currentRoom.matchIdx];
       if (m.aId === uid || m.bId === uid) return;
+      SFX.click();
       state.roomRef.child(`matches/${state.currentRoom.matchIdx}/votes/${uid}`).set("a");
     });
 
     $("vote-b").addEventListener("click", () => {
       const m = state.currentRoom.matches[state.currentRoom.matchIdx];
       if (m.aId === uid || m.bId === uid) return;
+      SFX.click();
       state.roomRef.child(`matches/${state.currentRoom.matchIdx}/votes/${uid}`).set("b");
     });
 
@@ -1025,6 +1066,7 @@
     });
 
     $("host-next-match-btn").addEventListener("click", () => {
+      SFX.click();
       const nextIdx = state.currentRoom.matchIdx + 1;
       if (nextIdx < state.currentRoom.matches.length) {
         state.roomRef.update({ phase: "vote", matchIdx: nextIdx });
@@ -1053,6 +1095,7 @@
     });
 
     $("host-scores-next-btn").addEventListener("click", () => {
+      SFX.lock();
       if (state.currentRoom.round === 1) {
         prepareRoundWithCutscene(2, state.currentRoom.players, state.currentRoom.spicy);
       } else if (state.currentRoom.round === 2) {
@@ -1066,13 +1109,9 @@
       }
     });
 
-    /* =====================================================================
-       8. SCHERMEN RENDEREN
-       ===================================================================== */
     function renderRoom(data) {
       const playersArr = Object.entries(data.players || {});
 
-      // LOBBY
       if (data.phase === "lobby") {
         clearInterval(state.cutsceneTimer);
         $("lobby-code").textContent = data.code;
@@ -1081,7 +1120,7 @@
           <div class="flex items-center gap-2.5 p-2.5 rounded-2xl bg-slate-950/85 border border-white/15">
             ${renderAvatarSVG(p.avatar || "blob", 42, "avatar-float")}
             <div class="min-w-0">
-              <p class="font-bold text-sm text-white truncate">${p.name}</p>
+              <p class="font-bold text-sm text-white truncate">${escapeHtml(p.name)}</p>
               <p class="text-[11px] text-purple-300/75">${pid === data.hostId ? "Host" : "Speler"}</p>
             </div>
           </div>
@@ -1092,7 +1131,6 @@
         return;
       }
 
-      // CUTSCENE
       if (data.phase === "cutscene") {
         const key = `cutscene-${data.round}`;
         if (state.lastRenderedPhaseKey !== key) {
@@ -1105,7 +1143,6 @@
         return;
       }
 
-      // WRITE (Ronde 1 & 2)
       if (data.phase === "write") {
         clearInterval(state.cutsceneTimer);
         const myPrompts = data.promptAssignments?.[uid] || [];
@@ -1133,7 +1170,7 @@
             $("write-prompts-container").innerHTML = myPrompts.map((p, idx) => `
               <div class="p-4 rounded-3xl bg-slate-950/90 border-2 border-purple-400/30 space-y-2">
                 <p class="text-xs uppercase font-bold text-[#ffd400]">Prompt ${idx + 1}</p>
-                <p class="font-bold text-white">${p.prompt}</p>
+                <p class="font-bold text-white">${escapeHtml(p.prompt)}</p>
                 <input type="text" maxlength="100" data-match="${p.matchIndex}" data-slot="${p.slot}"
                   placeholder="Typ je antwoord..."
                   class="quiplash-input w-full bg-slate-900 border-2 border-white/15 rounded-2xl px-3.5 py-2.5 text-white text-sm focus:outline-none focus:border-[#00f0ff]" />
@@ -1145,7 +1182,6 @@
         return;
       }
 
-      // LAST LASH WRITE
       if (data.phase === "lash-write") {
         clearInterval(state.cutsceneTimer);
         const subs = data.lashSubmissions || {};
@@ -1166,7 +1202,7 @@
             $("write-prompts-container").innerHTML = `
               <div class="p-4 rounded-3xl bg-amber-400/10 border-2 border-amber-300/60 space-y-2">
                 <p class="text-xs uppercase font-black text-[#ffd400]">Finale Prompt</p>
-                <p class="font-bold text-white">${data.lashPrompt}</p>
+                <p class="font-bold text-white">${escapeHtml(data.lashPrompt)}</p>
                 <input id="lash-input" type="text" maxlength="100" placeholder="Jouw beste finale-antwoord..."
                   class="quiplash-input w-full bg-slate-950 border-2 border-white/15 rounded-2xl px-3.5 py-2.5 text-white text-sm focus:outline-none focus:border-[#ffd400]" />
               </div>
@@ -1177,7 +1213,6 @@
         return;
       }
 
-      // VOTE
       if (data.phase === "vote") {
         const m = data.matches[data.matchIdx];
         const votesObj = m.votes || {};
@@ -1197,7 +1232,6 @@
         return;
       }
 
-      // REVEAL
       if (data.phase === "reveal") {
         const m = data.matches[data.matchIdx];
         const votesObj = m.votes || {};
@@ -1243,10 +1277,12 @@
         $("reveal-card-b").classList.toggle("ring-4", bWins);
         $("reveal-card-b").classList.toggle("ring-[#ffd400]", bWins);
 
-        const confettiKey = `reveal-${data.round}-${data.matchIdx}`;
-        if ((aWins || bWins) && state.lastConfettiKey !== confettiKey) {
-          state.lastConfettiKey = confettiKey;
-          launchConfetti(isQuiplash ? 75 : 38);
+        const revealKey = `reveal-${data.round}-${data.matchIdx}`;
+        if (state.lastRevealKey !== revealKey) {
+          state.lastRevealKey = revealKey;
+          if (isJinx) SFX.jinx();
+          else if (isQuiplash) { SFX.quiplash(); launchConfetti(75); }
+          else if (aWins || bWins) { SFX.win(); launchConfetti(38); }
         }
 
         $("host-next-match-btn").classList.toggle("hidden", !state.isHost);
@@ -1254,7 +1290,6 @@
         return;
       }
 
-      // LAST LASH VOTE
       if (data.phase === "lash-vote") {
         $("lash-prompt").textContent = data.lashPrompt || "Last Lash";
         const subs = data.lashSubmissions || {};
@@ -1271,8 +1306,8 @@
               <div class="flex items-center gap-3 min-w-0">
                 ${renderAvatarSVG(p.avatar || "blob", 46, "avatar-float")}
                 <div class="min-w-0">
-                  <p class="text-xs text-[#ffd400] font-bold">${p.name}${pid === uid ? " (jij)" : ""}</p>
-                  <p class="text-white font-semibold truncate">${text || "(leeg)"}</p>
+                  <p class="text-xs text-[#ffd400] font-bold">${escapeHtml(p.name)}${pid === uid ? " (jij)" : ""}</p>
+                  <p class="text-white font-semibold truncate">${escapeHtml(text || "(leeg)")}</p>
                 </div>
               </div>
               <div class="flex items-center gap-2 shrink-0">
@@ -1288,7 +1323,6 @@
         return;
       }
 
-      // SCORES / FINALE
       if (data.phase === "scores") {
         const sorted = Object.values(data.players || {}).sort((a, b) => b.score - a.score);
         const isFinal = data.round >= 3 && data.lashScored;
@@ -1298,15 +1332,17 @@
             <div class="flex items-center gap-3">
               <span class="text-lg font-black text-purple-200/70 w-6 text-center">${i + 1}</span>
               ${renderAvatarSVG(p.avatar || "blob", 48, i === 0 ? "avatar-win" : "avatar-float", i === 0)}
-              <span class="font-bold text-white text-lg">${p.name}</span>
+              <span class="font-bold text-white text-lg">${escapeHtml(p.name)}</span>
             </div>
             <span class="font-black text-[#00f0ff] text-lg">${p.score} pt</span>
           </div>
         `).join("");
 
-        const scoreConfettiKey = `scores-${data.round}-${isFinal}`;
-        if (state.lastConfettiKey !== scoreConfettiKey) {
-          state.lastConfettiKey = scoreConfettiKey;
+        const scoresKey = `scores-${data.round}-${isFinal}`;
+        if (state.lastScoresKey !== scoresKey) {
+          state.lastScoresKey = scoresKey;
+          if (isFinal) SFX.quiplash();
+          else SFX.win();
           launchConfetti(isFinal ? 95 : 35);
         }
 
