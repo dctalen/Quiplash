@@ -829,7 +829,6 @@
         <button id="back-to-home-from-cards" type="button" class="px-3 py-2 rounded-xl bg-white/15 border border-white/25 text-xs font-black">← Terug</button>
       </div>
 
-      <!-- Spelersnamen voor persoonlijke Kletspot-vragen & Bussen-handen -->
       <div class="rounded-2xl bg-[#0d061c]/85 border-2 border-[#ffe600]/50 p-3 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs uppercase font-black text-[#ffe600]">Spelers aan tafel (voor {naam} &amp; Bussen)</span>
@@ -848,7 +847,6 @@
         <div id="klet-players-list" class="flex flex-wrap gap-1.5"></div>
       </div>
 
-      <!-- Spicy Kletspot -->
       <div id="view-kletspot" class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#0d061c]/80 border-2 border-white/15 p-3">
           <div class="flex flex-wrap gap-1.5">
@@ -881,7 +879,6 @@
         </div>
       </div>
 
-      <!-- Bussen: Fase 1 (4 rondes), Fase 2 (Piramide + matchen), Fase 3 (De Bus) -->
       <div id="view-bussen" class="hidden space-y-4">
         <div id="bus-warmup-panel" class="rounded-3xl bg-[#0d061c]/90 border-3 border-[#ffe600] p-4 space-y-3 text-center">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-black">
@@ -1002,6 +999,7 @@
     const MAX_PLAYERS = 12;
     const SEEN_PROMPTS_KEY = "whiplash3_seen_prompts_v1";
     const SAVED_CUSTOM_KEY = "whiplash3_custom_prompts_v1";
+    const SESSION_USED_PROMPTS = new Set();
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyAGJC84N7mkTIZbiaCH8WP4Xp2ljgSOZB0",
@@ -1145,7 +1143,45 @@
       "De slechtste superkracht die je maar kunt bedenken.",
       "Wat je écht niet wilt vinden in je kapsalon.",
       "Een slechte naam voor een sportschool in een klein dorp.",
-      "Wat de ober zegt als hij je bord over je broek laat vallen."
+      "Wat de ober zegt als hij je bord over je broek laat vallen.",
+      "Het slechtste advies dat je een beginnende huisbaas kunt geven.",
+      "De meest ongemakkelijke zin om te fluisteren in de bibliotheek.",
+      "Een slechte naam voor een begrafenisondernemer.",
+      "Wat de scheidsrechter zegt als hij de bal helemaal niet zag.",
+      "De slechtste waarschuwing op een pak pindakaas.",
+      "Een verdachte reden om een parachute niet te controleren.",
+      "Wat je hond zou zeggen als hij kon praten na een zaterdagavond.",
+      "De slechtste naam voor een visrestaurant.",
+      "Een zin die elke sollicitatie direct verpest.",
+      "Wat je écht niet wilt horen tijdens een stroomstoring in de lift.",
+      "De slechtste reclame voor een tandpasta.",
+      "Een slechte reden om te laat te komen op je eigen bruiloft.",
+      "Wat een bouwvakker zegt als de muur scheef staat.",
+      "De meest kansloze uitvinding ooit.",
+      "Een slechte naam voor een kinderdagverblijf.",
+      "Wat je oma zegt als ze per ongeluk jouw scherm ziet.",
+      "De slechtste openingszin op een begrafenis.",
+      "Een zin die een inbreker direct laat omdraaien.",
+      "De slechtste naam voor een rijschool met alleen maar deuken.",
+      "Wat je nooit tegen een douanebeambte moet zeggen.",
+      "Een slechte slogan voor een energiebedrijf.",
+      "De meest nutteloze waarschuwing op een magnetron.",
+      "Wat je buurman denkt als je voor de derde keer je sleutels zoekt.",
+      "De slechtste naam voor een camping in de regen.",
+      "Een zin die een dokter nooit hardop mag denken.",
+      "Het slechtste excuus voor een lege koelkast.",
+      "Een slechte naam voor een kapsalon met een scheve spiegel.",
+      "Wat de DJ zegt als de muziek uitvalt op het hoogtepunt.",
+      "De slechtste reden om een groepsapp te verlaten.",
+      "Een zin die elke eerste date in 3 seconden sloopt.",
+      "De slechtste naam voor een verzekeraar.",
+      "Wat je zegt als je per ongeluk de groepsapp van je baas appt.",
+      "Een slechte tip voor iemand die voor het eerst gaat kamperen.",
+      "De meest ongemakkelijke manier om 'ik hou van jou' te zeggen.",
+      "Een slechte naam voor een sportschool naast een snackbar.",
+      "Wat de conducteur zegt als je geen kaartje hebt én geen smoes.",
+      "De slechtste reden om een voetbalwedstrijd te staken.",
+      "Een zin die op geen enkele verjaardagstaart past."
     ];
 
     const PROMPTS_SPICY = [
@@ -1160,7 +1196,45 @@
       "Een slechte safe word tijdens een gezellige avond.",
       "Wat de buurman hoort als de muren te dun zijn.",
       "Iets dat je na drie biertjes altijd een goed idee vindt, maar de volgende ochtend niet.",
-      "De slechtste smoes als je betrapt wordt op het stelen van een bitterbal."
+      "De slechtste smoes als je betrapt wordt op het stelen van een bitterbal.",
+      "De meest pijnlijke 'per ongeluk geliket'-foto uit het verleden.",
+      "Een slechte openingszin op een datingapp die wél bijna werkte.",
+      "Wat je ex zou zeggen als hij/zij dit potje zou meekijken.",
+      "De meest kansloze poging om indruk te maken op de dansvloer.",
+      "Een verdachte reden om je telefoon op 'niet storen' te zetten.",
+      "Het slechtste excuus om de volgende ochtend de deur uit te glippen.",
+      "Welke bijnaam zou je krijgen in een slechte 18+ soap?",
+      "De meest gênante autocorrect-fout die je ooit hebt verstuurd.",
+      "Wat je nooit moet zeggen als het licht aangaat.",
+      "Een slechte reden om een 'ik ben bijna thuis'-appje te sturen als je nog in bed ligt.",
+      "De meest ongemakkelijke plek om iemand tegen te komen die je probeert te ontwijken.",
+      "Een geheim dat je pas opbiecht na een atje.",
+      "De slechtste smoes voor een gekreukt shirt op maandagochtend.",
+      "Wat je zegt als je per ongeluk de verkeerde naam noemt.",
+      "De meest kansloze 'ik ben niet dronken'-zin van de avond.",
+      "Een slechte reden om je kamer niet op te ruimen voor bezoek.",
+      "Het raarste compliment dat je ooit hebt gekregen na middernacht.",
+      "Een 18+ regel die in de kroeg direct verboden zou moeten worden.",
+      "De slechtste manier om iemand te versieren bij de snackmuur.",
+      "Wat je nooit moet fluisteren in iemands oor tijdens een knuffel.",
+      "Een verdachte reden om je locatie uit te zetten in Snapchat.",
+      "De meest ongemakkelijke stilte na een te eerlijke vraag.",
+      "Wat je zegt als je per ongeluk een spicy foto naar je familie stuurt.",
+      "De slechtste smoes voor een lege portemonnee aan de bar.",
+      "Een slechte gewoonte die je alleen in het donker durft.",
+      "De meest gênante reden dat je een feestje eerder verliet.",
+      "Wat de taxichauffeur hoort als hij de radio even zachter zet.",
+      "Een slechte safe word voor een potje Bussen.",
+      "Het meest onverwachte ding dat je ooit bent kwijtgeraakt na het stappen.",
+      "Een slechte openingszin voor een blind date in een busje.",
+      "Wat je denkt als iemand 'we moeten praten' zegt na 01:00 uur.",
+      "De slechtste reden om je tandenborstel niet mee te nemen.",
+      "Een 18+ bekentenis die niemand aan deze tafel had zien aankomen.",
+      "De meest kansloze poging om een kater te voorkomen.",
+      "Wat je zegt als het condoom- of bierblikje op de grond valt tijdens een stil moment.",
+      "Een slechte reden om je verjaardag te vergeten in de groepsapp.",
+      "De meest gênante 'ik dacht dat jij het was'-actie.",
+      "Een smoes die alleen werkt als het pikdonker is."
     ];
 
     const TRIPLE_PROMPTS = [
@@ -1169,7 +1243,25 @@
       "De 3 slechtste ideeën om op een date te dragen.",
       "De 3 meest afgewezen spelshows ooit.",
       "De 3 slechtste excuses om een feestje vroegtijdig te verlaten.",
-      "De 3 dingen die je nooit samen in een winkelmandje moet leggen."
+      "De 3 dingen die je nooit samen in een winkelmandje moet leggen.",
+      "De 3 slechtste dingen om te zeggen tegen een boze scheidsrechter.",
+      "De 3 meest kansloze cadeaus voor een housewarming.",
+      "De 3 slechtste manieren om een kater te verhelpen.",
+      "De 3 dingen die je nooit op je CV moet zetten.",
+      "De 3 slechtste namen voor een huisdier.",
+      "De 3 meest ongemakkelijke dingen om te vergeten op vakantie.",
+      "De 3 slechtste redenen om te laat te komen op werk.",
+      "De 3 dingen die je niet wilt horen van de monteur.",
+      "De 3 slechtste openingszinnen voor een sollicitatie.",
+      "De 3 meest verdachte dingen in een boodschappentas.",
+      "De 3 slechtste smoezen voor een lege telefoon.",
+      "De 3 dingen die je nooit tegelijk moet doen met een biertje in je hand.",
+      "De 3 slechtste thema's voor een vrijgezellenfeest.",
+      "De 3 dingen die gegarandeerd voor ruzie zorgen op de camping.",
+      "De 3 slechtste slogans voor een sportschool.",
+      "De 3 meest kansloze superkrachten.",
+      "De 3 slechtste plekken om verstoppertje te spelen.",
+      "De 3 dingen die je direct uit je zoekgeschiedenis wist."
     ];
 
     const LAST_LASH_PROMPTS = [
@@ -1177,18 +1269,37 @@
       "Wat staat er op de grafsteen van de verliezer van vanavond?",
       "De meest onverantwoorde afterparty-regel ooit bedacht.",
       "Welke waarschuwing moet er op het voorhoofd van de koploper staan?",
-      "De slechtste slotzin voor een reünie over tien jaar."
+      "De slechtste slotzin voor een reünie over tien jaar.",
+      "Als deze avond een waarschuwingslabel kreeg, wat stond erop?",
+      "Wat is het officiële motto van de mensen die nu de bus in moeten?",
+      "De slechtste speech van een winnaar die eigenlijk nergens recht op heeft.",
+      "Welke wet zou er na vanavond direct moeten worden aangepast?",
+      "De meest gênante headline over deze groep morgen in de krant.",
+      "Wat zegt de barkeeper als hij de deur op slot doet na dit potje?",
+      "De slechtste belofte die je kunt doen aan het eind van de avond.",
+      "Hoe omschrijf je de chemie aan deze tafel in één foute zin?",
+      "Wat is de enige regel die iedereen vanavond heeft gebroken?",
+      "De slechtste afsluiting van een groepsapp-bericht om 04:00 uur.",
+      "Welke prijs zou de nummer laatst eigenlijk moeten krijgen?",
+      "De meest onwaarschijnlijke reden dat we dit volgende week weer doen.",
+      "Wat fluistert de winnaar in het oor van de verliezer?",
+      "De slechtste samenvatting van alle foute antwoorden van vanavond.",
+      "Als dit spel een film was, wat was de 18+ tagline?"
     ];
 
     const LOS_CATEGORIES_NORMAL = [
       "Automerken", "Biermerken", "Nederlandse voetbalclubs", "Snacks uit de frituur",
       "Dingen die je in een tent vindt", "Landen in Europa", "Kledingstukken",
-      "Supermarkten in Nederland", "Beroepen", "Muziekartiesten"
+      "Supermarkten in Nederland", "Beroepen", "Muziekartiesten",
+      "Kleurrijke cocktails of drankjes", "Dingen die altijd kwijtraken",
+      "Nederlandse dorpen of steden", "Sporten met een bal", "Chips-smaken",
+      "Dingen die je op een festival ziet", "Borden in het verkeer", "App-icoontjes"
     ];
 
     const LOS_CATEGORIES_SPICY = [
       "Slechtste 18+ smoesjes", "Dingen die je nooit in bed wilt horen", "Rode vlaggen op een date",
-      "18+ bijnamen voor een ex", "Dingen die je na 5 bier doet", "Gênante plekken om in slaap te vallen"
+      "18+ bijnamen voor een ex", "Dingen die je na 5 bier doet", "Gênante plekken om in slaap te vallen",
+      "Dingen die je stiekem opzoekt", "Slechtste openingszinnen"
     ];
 
     const SAFETY_QUIPS = [
@@ -1217,7 +1328,23 @@
       { cat: "wie", sips: 2, text: "Wie aan tafel zou {naam} als eerste bellen als je midden in de nacht vastzit?" },
       { cat: "wie", sips: 3, text: "Wie in deze groep zou {naam} het snelst meenemen naar een onbewoond eiland?" },
       { cat: "opdracht", sips: 3, text: "{naam}, laat de persoon links van je jouw laatste zoekopdracht beoordelen (of 3 slokken)." },
-      { cat: "opdracht", sips: 2, text: "{naam}, verdeel 5 slokken over de tafel met één smoes waarom." }
+      { cat: "opdracht", sips: 2, text: "{naam}, verdeel 5 slokken over de tafel met één smoes waarom." },
+      { cat: "spicy", sips: 2, text: "{naam}, wat is de meest gênante DM die je ooit hebt gestuurd?" },
+      { cat: "spicy", sips: 3, text: "{naam}, wie aan tafel zou het slechtst omgaan met een leugendetector?" },
+      { cat: "wie", sips: 2, text: "Wijs aan: wie van de groep zou {naam} als eerste verraden voor een gratis rondje?" },
+      { cat: "wie", sips: 2, text: "Wie hier heeft de slechtste muzieksmaak volgens {naam}?" },
+      { cat: "opdracht", sips: 2, text: "{naam}, lees je laatste zoekopdracht hardop voor of neem 2 slokken." },
+      { cat: "opdracht", sips: 3, text: "{naam}, geef iemand aan tafel een compliment dat ook als belediging klinkt." },
+      { cat: "spicy", sips: 2, text: "{naam}, wat was je meest kansloze poging om te flirten?" },
+      { cat: "wie", sips: 3, text: "Wie hier zou het snelst gearresteerd worden op vakantie met {naam}?" },
+      { cat: "opdracht", sips: 2, text: "{naam}, doe 5 seconden een imitatie van iemand aan tafel." },
+      { cat: "spicy", sips: 3, text: "{naam}, noem één ex-crush waar je nog steeds om moet lachen." },
+      { cat: "wie", sips: 2, text: "Wie aan tafel heeft de meeste rode vlaggen volgens {naam}?" },
+      { cat: "opdracht", sips: 2, text: "{naam}, laat de persoon rechts van je één foto uit je galerij kiezen." },
+      { cat: "spicy", sips: 2, text: "{naam}, wat is het slechtste excuus dat je ooit hebt gebruikt om onder iets uit te komen?" },
+      { cat: "wie", sips: 3, text: "Wie overleeft een onbewoond eiland het minst lang naast {naam}?" },
+      { cat: "opdracht", sips: 2, text: "{naam}, verdeel 4 slokken zonder één woord te zeggen." },
+      { cat: "spicy", sips: 3, text: "{naam}, wat is het meest ongemakkelijke moment op een feestje geweest?" }
     ];
 
     const SUITS = [
@@ -1363,7 +1490,6 @@
       renderWarmup();
     });
 
-    // Party Cards: Spelersnamen + Spicy Kletspot
     function renderKletPlayers() {
       $("klet-players-list").innerHTML = state.kletPlayers.map((name, i) => `
         <button type="button" data-idx="${i}" class="klet-p-chip px-2.5 py-1 rounded-full bg-[#ff2a85] text-white text-xs font-black">
@@ -1447,7 +1573,6 @@
       buildKletDeck();
     });
 
-    // Party Cards: Bussen (Fase 1: 4 rondes, Fase 2: Piramide + matchen, Fase 3: De Bus)
     function makeCardDeck() {
       const d = [];
       for (const r of RANKS) {
@@ -1792,7 +1917,6 @@
       return lines;
     }
 
-    // Host-afstandsbediening
     let remoteBarOpen = false;
     let lastRemoteTs = 0;
 
@@ -1942,10 +2066,24 @@
     }
 
     function pickFreshPool(candidates, countNeeded) {
-      const seen = getSeenPrompts();
-      const unseen = shuffle(candidates.filter(p => !seen.has(p)));
-      const alreadySeen = shuffle(candidates.filter(p => seen.has(p)));
-      const chosen = [...unseen, ...alreadySeen].slice(0, Math.max(countNeeded, Math.min(candidates.length, 12)));
+      const uniqueCandidates = [...new Set((candidates || []).map(p => String(p || "").trim()).filter(Boolean))];
+      if (!uniqueCandidates.length) return [];
+
+      const localSeen = getSeenPrompts();
+      let pool = shuffle(uniqueCandidates.filter(p => !SESSION_USED_PROMPTS.has(p) && !localSeen.has(p)));
+
+      if (pool.length < countNeeded) {
+        pool = [...pool, ...shuffle(uniqueCandidates.filter(p => !SESSION_USED_PROMPTS.has(p)))];
+      }
+
+      if (pool.length < countNeeded) {
+        SESSION_USED_PROMPTS.clear();
+        clearSeenPrompts();
+        pool = shuffle(uniqueCandidates);
+      }
+
+      const chosen = pool.slice(0, countNeeded);
+      chosen.forEach(p => SESSION_USED_PROMPTS.add(p));
       markPromptsSeen(chosen);
       return chosen;
     }
@@ -2511,6 +2649,7 @@
 
     $("reset-seen-prompts-btn").addEventListener("click", () => {
       SFX.click();
+      SESSION_USED_PROMPTS.clear();
       clearSeenPrompts();
       const btn = $("reset-seen-prompts-btn");
       btn.textContent = "Gereset!";
